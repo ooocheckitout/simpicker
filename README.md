@@ -1,5 +1,43 @@
-# Vue 3 + TypeScript + Vite
+# simpicker
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Sim racing rig configurator in 3D. Add wheelbases, wheels, pedals, shifters, a seat and trays to a Sim-Lab GT1 Evo cockpit or a Next Level Racing Wheel Stand 2.0, and slide the parts along their real slots.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+```sh
+npm install
+npm run dev
+npm run build
+```
+
+- `src/catalog.ts`: the parts, their store links and the shelves they are listed on
+- `src/viewer.ts`: the 3D scene, what fits with what, dragging and collisions
+- `src/App.vue`, `src/components/PartCard.vue`: the page
+- `src/assets/models`: one GLB per part, loaded when the part is picked
+- `src/assets/pictures`: the card pictures
+
+## Models
+
+The GLB files are the source of the shapes in this project. They are made elsewhere: any CAD or 3D tool that exports GLB will do. Vite gives each file a hashed URL, so browsers cache it until it changes.
+
+A model must:
+
+- be in metres with Y up, and stand where the part sits on the default GT1 Evo rig. `gt1.glb` shows that position
+- have a name for every mesh that starts with the part, such as `r9_body`. The name also picks the material: `r9_shaft` is steel, `r9_rubber` is black. See `tones` in `src/viewer.ts`
+- name its fasteners `bolts_`, such as `bolts_r9`
+
+Compress it before you commit it. 16 bits keep the positions exact enough for the contact tests:
+
+```sh
+npx @gltf-transform/cli meshopt part.glb src/assets/models/part.glb --quantize-position 16
+```
+
+### Update a part
+
+1. Replace its file in `src/assets/models`.
+2. If it looks different, open `/pictures.html` on the dev server and save its picture into `src/assets/pictures`.
+
+### Add a part
+
+1. Add `src/assets/models/<id>.glb`.
+2. Add the part to `CATALOG` and to a shelf in `src/catalog.ts`.
+3. In `src/viewer.ts`, add what it hangs on to `HOME`, and what it replaces to `EITHER`.
+4. Save its picture from `/pictures.html` as `src/assets/pictures/<id>.webp`.
