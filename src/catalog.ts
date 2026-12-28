@@ -69,6 +69,18 @@ export const CATALOG = {
     store: 'https://www.logitechg.com/en-eu/shop/p/g923-trueforce-sim-racing-wheel',
     price: 379.99,
   },
+  gtseat: {
+    id: 42,
+    name: 'GT Cockpit Seat',
+    store: 'https://www.fanatec.com/eu/en/p/cockpits/crd-9010003-ww/gt-cockpit-seat-black',
+    price: 339.95,
+  },
+  cslseat: {
+    id: 43,
+    name: 'CSL Cockpit Seat',
+    store: 'https://www.fanatec.com/eu/en/p/cockpits/csl_c_seat/csl-cockpit-seat',
+    price: 129.95,
+  },
 } satisfies Record<string, Part>
 
 type Part = { id: number; name: string; store: string; price: number }
@@ -83,7 +95,7 @@ export const SHELVES: [title: string, parts: PartId[]][] = [
   ['Pedals', ['crp2', 'lite', 'clutch', 't3pa', 'lg']],
   ['Shifter', ['sgp', 'hgp']],
   ['Handbrake', ['hbp']],
-  ['Seat', ['seat']],
+  ['Seat', ['seat', 'gtseat', 'cslseat']],
   ['Accessories', ['sim', 'treq', 'adv', 'pad']],
 ]
 

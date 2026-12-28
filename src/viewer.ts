@@ -86,8 +86,8 @@ export async function createViewer(
       /bolts|_nut|j\d_pin|(tray|treq.)_\w*(joint|bolt|screws)|screws|pins|damper|_rod|shaft|flange|lever|t3pa_heads|lg_heads|hgp_(ports|marks)|slide|(clutch|brake|throttle)_arm|^ws_bolts/,
       tone('#aab0b6', 0.3, 0.9),
     ],
-    [/^seat_(cover|shell|cushion)/, tone('#45474b', 0.62, 0)],
-    [/^(seat|pivot|wheel|pedal)_/, HOUSING],
+    [/^(gt|csl)?seat_(cover|shell|cushion)/, tone('#45474b', 0.62, 0)],
+    [/^((gt|csl)?seat|pivot|wheel|pedal)_/, HOUSING],
   ]
   // ---- The cockpit's brackets, caps and frame bolts come as one mesh each: split them so that every piece goes with its profile. x, y, z = middle of a triangle, rig mm
   const SPLIT: Record<string, (x: number, y: number, z: number) => string> = {
@@ -232,6 +232,8 @@ export async function createViewer(
       [
         ['bolts_seat', 'seat_rail_L'],
         ['bolts_seat', 'seat_rail_R'],
+        ['bolts_gtseat', 'seat_rail_L'],
+        ['bolts_gtseat', 'seat_rail_R'],
         ['pedal_deck', 'bolts:boltF'],
         ['pedal_deck', 'bolts:boltR'],
         ['end_caps:', 'cross_rear'],
@@ -350,6 +352,8 @@ export async function createViewer(
     hgp: MOUNTS.hgp,
     plate: arm,
     seat,
+    gtseat: seat, // side mounted, 290 mm between its bolts, like the SLIDE seat
+    cslseat: seat, // does not really fit: its four M8 go in from below, about 400 x 300 mm, and the rails are 330 mm apart
     pad,
   }
   // ---- Parts to add and remove
@@ -362,6 +366,7 @@ export async function createViewer(
     ['crp2', 'lite', 't3pa', 'lg'],
     ['sgp', 'hgp'],
     ['sim', 'treq', 'adv'],
+    ['seat', 'gtseat', 'cslseat'],
   ] // one of each at most, and always a frame
   let lastBase: PartId = 'r9'
   const cockpit = () => on.has('gt1'),
@@ -372,13 +377,15 @@ export async function createViewer(
       es: base, // MOZA's quick release fits MOZA's bases
       cs: base,
       seat: cockpit,
+      gtseat: cockpit,
+      cslseat: cockpit,
       sim: cockpit,
       treq: cockpit,
       adv: cockpit,
       pad: cockpit,
     },
     shown = (i: PartId) => on.has(i) && (!held_by[i] || !!held_by[i]())
-  const GT1_ONLY = new Set<PartId>(['seat', 'sim', 'treq', 'adv', 'pad']),
+  const GT1_ONLY = new Set<PartId>(['seat', 'gtseat', 'cslseat', 'sim', 'treq', 'adv', 'pad']),
     fits = (i: PartId) => cockpit() || !GT1_ONLY.has(i)
   const FRAMES = new Set<PartId>(['gt1', 'ws']),
     RIMS = new Set<PartId>(['es', 'cs'])
@@ -406,12 +413,12 @@ export async function createViewer(
       i === 'gt1' ? split(m) : [m],
     )) {
       const n: string = (m.userData.n = m.name || m.parent!.name),
-        soft = /^seat_(cover|shell|cushion|seams)/.test(n),
+        soft = /^(gt|csl)?seat_(cover|shell|cushion|seams)/.test(n),
         g = m.geometry
       m.userData.key = m.userData.g === undefined ? n : n + ':' + m.userData.g
       m.material = m.userData.tone = tones.find((t) => t[0].test(n))?.[1] ?? (i === 'gt1' ? PROFILE : HOUSING)
       m.castShadow = m.receiveShadow = true
-      if (n !== 'seat_cushion') m.add(new T.LineSegments(new T.EdgesGeometry(g, soft ? 70 : 35), line))
+      if (!/^(gt|csl)?seat_cushion/.test(n)) m.add(new T.LineSegments(new T.EdgesGeometry(g, soft ? 70 : 35), line))
       g.boundsTree ??= new MeshBVH(g)
       g.computeBoundingBox()
       ;(homeOf(i, m) ?? scene).attach(m)
