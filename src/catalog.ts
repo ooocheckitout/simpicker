@@ -112,7 +112,7 @@ export const SHELVES: [title: string, parts: PartId[]][] = [
   ['Pedals', ['crp2', 'lite', 'clutch', 't3pa', 'lg']],
   ['Shifter', ['sgp', 'hgp']],
   ['Handbrake', ['hbp']],
-  ['Seat', ['seat']],
+  ['Seat', ['seat', 'gtseat', 'cslseat']],
   ['Accessories', ['sim', 'treq', 'adv', 'pad']],
 ]
 

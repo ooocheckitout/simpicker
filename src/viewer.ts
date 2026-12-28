@@ -233,6 +233,8 @@ export async function createViewer(
       [
         ['bolts_seat', 'seat_rail_L'],
         ['bolts_seat', 'seat_rail_R'],
+        ['bolts_gtseat', 'seat_rail_L'],
+        ['bolts_gtseat', 'seat_rail_R'],
         ['pedal_deck', 'bolts:boltF'],
         ['pedal_deck', 'bolts:boltR'],
         ['end_caps:', 'cross_rear'],
@@ -413,6 +415,7 @@ export async function createViewer(
     ['crp2', 'lite', 't3pa', 'lg'],
     ['sgp', 'hgp'],
     ['sim', 'treq', 'adv'],
+    ['seat', 'gtseat', 'cslseat'],
   ] // one of each at most, and always a frame
   let lastBase: PartId = 'r9'
   const rig = () => RIGS.find((i) => on.has(i)) ?? 'gt1',
@@ -456,12 +459,12 @@ export async function createViewer(
       i === 'gt1' ? split(m) : [m],
     )) {
       const n: string = (m.userData.n = m.name || m.parent!.name),
-        soft = /^seat_(cover|shell|cushion|seams)/.test(n),
+        soft = /^(gt|csl)?seat_(cover|shell|cushion|seams)/.test(n),
         g = m.geometry
       m.userData.key = m.userData.g === undefined ? n : n + ':' + m.userData.g
       m.material = m.userData.tone = tones.find((t) => t[0].test(n))?.[1] ?? (i === 'gt1' ? PROFILE : HOUSING)
       m.castShadow = m.receiveShadow = true
-      if (n !== 'seat_cushion') m.add(new T.LineSegments(new T.EdgesGeometry(g, soft ? 70 : 35), line))
+      if (!/^(gt|csl)?seat_cushion/.test(n)) m.add(new T.LineSegments(new T.EdgesGeometry(g, soft ? 70 : 35), line))
       g.boundsTree ??= new MeshBVH(g)
       g.computeBoundingBox()
       ;(homeOf(i, m) ?? scene).attach(m)
