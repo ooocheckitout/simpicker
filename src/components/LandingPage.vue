@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { money, START, total, type PartId } from '../catalog'
+import { money, total, type PartId } from '../catalog'
 import { write } from '../link'
 import IconLine from './IconLine.vue'
 import SiteHeader from './SiteHeader.vue'
@@ -29,7 +29,7 @@ const PRESETS: { name: string; picture: string; video: string; views: string; pa
           Build your<br />sim rig
         </h1>
         <a
-          :href="'#' + write(START)"
+          :href="'#' + write([])"
           class="flex h-16 min-w-40 items-center justify-center gap-3 rounded-full bg-accent px-8 text-lg font-bold hover:bg-[#ffd433] max-[759px]:order-3 max-[759px]:m-5"
         >
           Start <IconLine class="size-5" d="M5 12h14M13 6l6 6-6 6" />

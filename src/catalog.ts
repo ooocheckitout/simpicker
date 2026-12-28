@@ -194,9 +194,6 @@ export type Step = keyof typeof STEPS
 export const STEP_NAMES = Object.keys(STEPS) as Step[]
 export type CockpitId = (typeof STEPS.Cockpit)[number]
 
-/** What a new rig starts with. */
-export const START: PartId[] = ['r9']
-
 /** Each part has its own model file. MOZA's mounting plate has one too, because it comes with any shifter or handbrake. */
 export type ModelId = PartId | 'plate'
 export const MODEL_IDS: ModelId[] = [...PART_IDS, 'plate']

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
-import { CATALOG, money, PART_IDS, START, STEP_NAMES, STEPS, total, type PartId, type Step } from '../catalog'
+import { CATALOG, money, PART_IDS, STEP_NAMES, STEPS, total, type PartId, type Step } from '../catalog'
 import { against, sound } from '../fit'
 import { read, write } from '../link'
 import type { Viewer } from '../viewer'
+import ghost from '../assets/rigs/hero.webp'
 import IconLine from './IconLine.vue'
 import PartCard from './PartCard.vue'
 import SiteHeader from './SiteHeader.vue'
@@ -25,7 +26,7 @@ const BROKEN = 'This link is broken. Ask for a new one.'
 const first = location.hash.slice(1),
   shared = read(first)
 if (!shared) problem.value = BROKEN
-const on = shallowRef<PartId[]>(sound(shared ?? START))
+const on = shallowRef<PartId[]>(sound(shared ?? []))
 const loading = shallowRef<PartId[]>([])
 let gone = false
 
@@ -150,7 +151,10 @@ const cards = computed(() =>
     .filter((id) => !brands.value.length || brands.value.includes(CATALOG[id].brand))
     .filter((id) => CATALOG[id].name.toLowerCase().includes(query.value.trim().toLowerCase()))
     .map((id: PartId) => ({ id, against: names(against(id, on.value)) }))
-    .sort((a, b) => +!!a.against.length - +!!b.against.length),
+    .sort(
+      (a, b) =>
+        +!!a.against.length - +!!b.against.length || CATALOG[a.id].name.localeCompare(CATALOG[b.id].name, 'en', { numeric: true }),
+    ),
 )
 
 // ---- Menus. One is open at a time, and a click elsewhere or Escape closes it
@@ -197,15 +201,29 @@ async function copyLink() {
         <p v-if="!viewer" role="status" class="absolute inset-0 grid place-items-center p-8 text-center">
           {{ failed ? 'The 3D model could not be loaded. Reload the page to try again.' : 'Loading the 3D model…' }}
         </p>
+        <!-- nothing picked yet: the ghost of a rig -->
+        <img
+          v-if="viewer && !on.length"
+          :src="ghost"
+          alt=""
+          class="pointer-events-none absolute inset-0 size-full object-contain p-8 opacity-15 grayscale max-[759px]:p-4"
+        />
         <div v-if="viewer" class="absolute top-3 right-3 flex flex-col items-end gap-2">
           <button
             v-if="hasAR && on.length"
             type="button"
+            aria-label="View in my room"
+            title="View in my room"
+            :aria-busy="preparing"
             :disabled="preparing"
-            class="h-11 cursor-pointer rounded-2xl bg-white px-4.5 hover:bg-card disabled:cursor-wait"
+            class="grid size-11 cursor-pointer place-items-center rounded-2xl bg-white hover:bg-card disabled:cursor-wait aria-busy:animate-pulse"
             @click="viewInRoom"
           >
-            <span aria-live="polite">{{ preparing ? 'Preparing…' : 'View in my room' }}</span>
+            <!-- a cube in the corners of a camera frame -->
+            <IconLine
+              class="size-6.5 stroke-2"
+              d="M2 7V4a2 2 0 0 1 2-2h3M17 2h3a2 2 0 0 1 2 2v3M22 17v3a2 2 0 0 1-2 2h-3M7 22H4a2 2 0 0 1-2-2v-3M12 6.5l5 2.75v5.5l-5 2.75-5-2.75v-5.5zM7 9.25l5 2.75 5-2.75M12 12v5.5"
+            />
           </button>
         </div>
         <p
