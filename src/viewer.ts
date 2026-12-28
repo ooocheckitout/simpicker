@@ -351,7 +351,6 @@ export async function createViewer(
   // What each model hangs on. The stand is fixed to the scene
   const HOME: Partial<Record<ModelId, T.Object3D>> = {
     r9: MOUNTS.wheel,
-    alpha: MOUNTS.wheel,
     sc3pro: MOUNTS.wheel,
     sc3sport: MOUNTS.wheel,
     r5,
@@ -380,7 +379,7 @@ export async function createViewer(
   const on = new Set<PartId>()
   const EITHER: PartId[][] = [
     ['gt1', 'ws'],
-    ['r9', 'r5', 'alpha', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923'],
+    ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923'],
     ['es', 'cs'],
     ['crp2', 'lite', 't3pa', 'lg'],
     ['sgp', 'hgp'],

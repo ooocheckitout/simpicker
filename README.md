@@ -8,7 +8,7 @@ npm run dev
 npm run build
 ```
 
-- `src/catalog.ts`: the parts, their store links and the shelves they are listed on
+- `src/catalog.ts`: the parts, their store links and prices, the total, and the shelves they are listed on
 - `src/viewer.ts`: the 3D scene, what fits with what, dragging and collisions
 - `src/preset.ts`: the parts as a link
 - `src/App.vue`, `src/components/PartCard.vue`: the page
@@ -45,6 +45,6 @@ npx @gltf-transform/cli meshopt part.glb src/assets/models/part.glb --quantize-p
 ### Add a part
 
 1. Add `src/assets/models/<id>.glb`.
-2. Add the part to `CATALOG`, with the next free `id`, and to a shelf in `src/catalog.ts`.
+2. Add the part to `CATALOG`, with the next free `id` and its regular store price, and to a shelf in `src/catalog.ts`.
 3. In `src/viewer.ts`, add what it hangs on to `HOME`, and what it replaces to `EITHER`.
 4. Save its picture from `/pictures.html` as `src/assets/pictures/<id>.webp`.

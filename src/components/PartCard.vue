@@ -4,6 +4,7 @@ import { CATALOG } from '../catalog'
 defineProps<{
   name: string
   store: string
+  price: string
   picture: string
   on: boolean
   fits: boolean
@@ -61,9 +62,9 @@ defineEmits<{ toggle: [] }>()
       :href="store"
       target="_blank"
       rel="noopener"
-      :aria-label="`${name}, official store, opens in a new tab`"
+      :aria-label="`${name}, ${price}, official store, opens in a new tab`"
       class="block px-2.5 py-[9px] text-[13px] text-[#4a4f56] underline underline-offset-3 -outline-offset-2 outline-ink hover:text-ink focus-visible:rounded-lg focus-visible:outline-3"
-      >Store</a
+      >{{ price }}</a
     >
   </div>
 </template>

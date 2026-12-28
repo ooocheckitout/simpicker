@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
 import PartCard from './components/PartCard.vue'
-import { CATALOG, PART_IDS, SHELVES, START, type PartId } from './catalog'
+import { CATALOG, money, order, PART_IDS, PRICES_FROM, SHELVES, START, type PartId } from './catalog'
 import { read, write } from './preset'
 import { createViewer, type PartState, type Viewer } from './viewer'
 
@@ -19,6 +19,7 @@ const parts = shallowRef(
     PART_IDS.map((id) => [id, { on: START.includes(id), fits: true, loading: false }]),
   ) as Record<PartId, PartState>,
 )
+const lines = computed(() => order(PART_IDS.filter((id) => parts.value[id].on)))
 const problem = ref('')
 const failed = shallowRef(false)
 let gone = false
@@ -164,12 +165,34 @@ onBeforeUnmount(() => {
             v-bind="parts[id]"
             :name="CATALOG[id].name"
             :store="CATALOG[id].store"
+            :price="money(CATALOG[id].price)"
             :picture="PICTURES[`./assets/pictures/${id}.webp`]!"
             :ready="!!viewer"
             @toggle="toggle(id)"
           />
         </div>
       </template>
+      <h2 class="mt-6 mb-2.5 border-t border-[#dfe2e5] pt-5 text-lg/[1.3] font-bold">Your rig</h2>
+      <ul>
+        <li v-for="line in lines" :key="line.store" class="flex items-baseline justify-between gap-4 py-1.5">
+          <a
+            :href="line.store"
+            target="_blank"
+            rel="noopener"
+            class="min-w-0 underline underline-offset-3 outline-offset-2 outline-ink focus-visible:rounded-lg focus-visible:outline-3"
+          >
+            {{ line.names.join(' + ') }}
+            <span class="block text-[13px] text-[#4a4f56]">{{ line.store.split('/')[2]!.replace('www.', '') }}</span>
+          </a>
+          <span class="whitespace-nowrap tabular-nums">{{ money(line.price) }}</span>
+        </li>
+      </ul>
+      <p class="mt-2 flex items-baseline justify-between gap-4 border-t border-[#dfe2e5] pt-3 text-lg/[1.3] font-bold">
+        Total <span class="text-right tabular-nums">{{ money(lines.reduce((sum, line) => sum + line.price, 0)) }}</span>
+      </p>
+      <p class="mt-2 text-[13px]/[1.4] font-normal text-[#4a4f56]">
+        Regular store prices on {{ PRICES_FROM }}, with VAT, without discounts and shipping.
+      </p>
     </section>
   </main>
 </template>

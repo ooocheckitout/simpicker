@@ -1,92 +1,103 @@
 // Every part of the picker. Its key names its files: assets/models/<key>.glb and assets/pictures/<key>.webp
-// store = the maker's own product page. MOZA sells the R5, ES and SR-P Lite only together, as the R5 Bundle
+// store = the maker's own product page, in its Euro version
+// price = the regular price there on PRICES_FROM, in euros, without discounts. It
+// includes VAT: Dutch at Sim-Lab, German at Next Level Racing, Polish (23%) at Simucube. Shops may change it with the visitor's country
+// MOZA sells the R5, ES and SR-P Lite only together, as the R5 Bundle
 // Thrustmaster and Logitech sell each wheel only together with its pedals
-const T300_SET = 'https://www.thrustmaster.com/products/t300rs-gt-edition/'
-const G29_SET = 'https://www.logitechg.com/en-us/shop/p/driving-force-racing-wheel'
-const R5_SET = 'https://eu.mozaracing.com/products/r5-racing-bundle'
-const MOZA = 'https://mozaracing.com/products/'
+const T300_SET = { store: 'https://shop.thrustmaster.com/en_eu/t300-rs-gt-edition.html', price: 399.99 }
+const G29_SET = { store: 'https://www.logitechg.com/en-eu/shop/p/driving-force-racing-wheel', price: 349.99 }
+const R5_SET = { store: 'https://eu.mozaracing.com/products/r5-racing-bundle', price: 479 }
+const MOZA = 'https://eu.mozaracing.com/products/'
 const TREQ = 'https://www.treq-sim.com/shop/accessories-5/'
+export const PRICES_FROM = '28 December 2026'
 
-// id = the part's number in shared links. Never change one, and never give the id of a removed part to a new one
+// id = the part's number in shared links. Never change one, and never give the id of a removed part to a new one.
+// Removed: 13
 export const CATALOG = {
   gt1: {
     id: 0,
     name: 'GT1 Evo cockpit',
-    store: 'https://sim-lab.eu/products/gt1-evo-sim-racing-cockpit',
+    store: 'https://sim-lab.eu/en-nl/products/gt1-evo-sim-racing-cockpit',
+    price: 379,
   },
   ws: {
     id: 1,
     name: 'Wheel Stand 2.0',
-    store: 'https://nextlevelracing.com/products/racing-wheel-stand-2-0/',
+    store: 'https://nextlevelracing.com/en-de/products/racing-wheel-stand-2-0/',
+    price: 229,
   },
-  r5: { id: 2, name: 'R5 wheelbase', store: R5_SET },
-  es: { id: 3, name: 'ES wheel', store: R5_SET },
-  cs: { id: 4, name: 'CS V2P wheel', store: MOZA + 'cs-v2p-wheel' },
-  lite: { id: 5, name: 'SR-P Lite pedals', store: R5_SET },
-  r9: { id: 6, name: 'R9 wheelbase', store: MOZA + 'r9-wheelbase' },
+  r5: { id: 2, name: 'R5 wheelbase', ...R5_SET },
+  es: { id: 3, name: 'ES wheel', ...R5_SET },
+  cs: { id: 4, name: 'CS V2P wheel', store: MOZA + 'cs-v2p-wheel', price: 279 },
+  lite: { id: 5, name: 'SR-P Lite pedals', ...R5_SET },
+  r9: { id: 6, name: 'R9 wheelbase', store: MOZA + 'r9-wheelbase', price: 399 },
   crp2: {
     id: 7,
     name: 'CRP2 pedals',
     store: MOZA + 'crp2-pedals',
+    price: 449,
   },
-  clutch: { id: 8, name: 'Clutch pedal', store: MOZA + 'crp2-clutch' },
-  t300: { id: 9, name: 'T300RS GT wheel', store: T300_SET },
-  t3pa: { id: 10, name: 'T3PA-GT pedals', store: T300_SET },
-  g29: { id: 11, name: 'G29 wheel', store: G29_SET },
-  lg: { id: 12, name: 'G29 / G923 pedals', store: G29_SET },
-  alpha: {
-    id: 13,
-    name: 'Alpha wheelbase',
-    store: 'https://simagic.com/pages/details-alpha',
-  },
-  hbp: { id: 14, name: 'HBP handbrake', store: MOZA + 'hbp-handbrake' },
-  sgp: { id: 15, name: 'SGP shifter', store: MOZA + 'sgp-shifter' },
-  hgp: { id: 16, name: 'HGP shifter', store: MOZA + 'hgp-shifter' },
+  clutch: { id: 8, name: 'Clutch pedal', store: MOZA + 'crp2-clutch', price: 109 },
+  t300: { id: 9, name: 'T300RS GT wheel', ...T300_SET },
+  t3pa: { id: 10, name: 'T3PA-GT pedals', ...T300_SET },
+  g29: { id: 11, name: 'G29 wheel', ...G29_SET },
+  lg: { id: 12, name: 'G29 / G923 pedals', ...G29_SET },
+  hbp: { id: 14, name: 'HBP handbrake', store: MOZA + 'hbp-handbrake', price: 109 },
+  sgp: { id: 15, name: 'SGP shifter', store: MOZA + 'sgp-shifter', price: 139 },
+  hgp: { id: 16, name: 'HGP shifter', store: MOZA + 'hgp-shifter', price: 159 },
   seat: {
     id: 17,
     name: 'SLIDE R1 seat',
     store: 'https://slide.com.pl/product-eng-21986-Racing-seat-Slide-R1-material-black-L.html',
+    price: 247.81,
   },
   sim: {
     id: 18,
     name: 'Sim-Lab tray',
-    store: 'https://sim-lab.eu/products/keyboard-tray-sim-racing-accessories',
+    store: 'https://sim-lab.eu/en-nl/products/keyboard-tray-sim-racing-accessories',
+    price: 69,
   },
-  treq: { id: 19, name: 'TREQ tray', store: TREQ + 'keyboard-tray-98' },
-  adv: { id: 20, name: 'TREQ Advanced tray', store: TREQ + 'advanced-keyboard-tray-63' },
+  treq: { id: 19, name: 'TREQ tray', store: TREQ + 'keyboard-tray-98', price: 59.97 },
+  adv: { id: 20, name: 'TREQ Advanced tray', store: TREQ + 'advanced-keyboard-tray-63', price: 100.64 },
   k400: {
     id: 21,
     name: 'K400 Plus keyboard',
-    store: 'https://www.logitech.com/en-us/shop/p/k400-plus-touchpad-keyboard',
+    store: 'https://www.logitech.com/en-eu/shop/p/k400-plus-touchpad-keyboard',
+    price: 44.99,
   },
   rival: {
     id: 22,
     name: 'Rival 3 mouse',
-    store: 'https://steelseries.com/gaming-mice/rival-3-wireless',
+    store: 'https://steelseries.com/en-ie/gaming-mice/rival-3?connectivityType=wireless',
+    price: 59.99,
   },
   qck: {
     id: 23,
     name: 'QcK Small mat',
-    store: 'https://steelseries.com/gaming-mousepads/qck?color=black&mousepadSize=small',
+    store: 'https://steelseries.com/en-ie/gaming-mousepads/qck?color=black&mousepadSize=small',
+    price: 9.99,
   },
-  pad: { id: 24, name: 'TREQ Mouse Pad', store: TREQ + 'mouse-pad-478' },
-  sc3pro: { id: 25, name: 'Simucube 3 Pro', store: 'https://simucube.com/products/simucube-3-pro' },
-  sc3sport: { id: 26, name: 'Simucube 3 Sport', store: 'https://simucube.com/products/simucube-3-sport' },
+  // With the profile, as in the model
+  pad: { id: 24, name: 'TREQ Mouse Pad', store: TREQ + 'mouse-pad-478', price: 45.74 },
+  sc3pro: { id: 25, name: 'Simucube 3 Pro', store: 'https://simucube.com/products/simucube-3-pro', price: 1523.97 },
+  sc3sport: { id: 26, name: 'Simucube 3 Sport', store: 'https://simucube.com/products/simucube-3-sport', price: 1277.97 },
   // Same size as the G29, and the same pedals: lg
   g923: {
     id: 27,
     name: 'G923 wheel',
-    store: 'https://www.logitechg.com/pl-pl/shop/p/g923-trueforce-sim-racing-wheel-refurb',
+    store: 'https://www.logitechg.com/en-eu/shop/p/g923-trueforce-sim-racing-wheel',
+    price: 379.99,
   },
-} satisfies Record<string, { id: number; name: string; store: string }>
+} satisfies Record<string, Part>
 
+type Part = { id: number; name: string; store: string; price: number }
 export type PartId = keyof typeof CATALOG
 export const PART_IDS = Object.keys(CATALOG) as PartId[]
 if (new Set(PART_IDS.map((key) => CATALOG[key].id)).size < PART_IDS.length) throw new Error('Two parts have the same id')
 
 export const SHELVES: [title: string, parts: PartId[]][] = [
   ['Rig', ['gt1', 'ws']],
-  ['Wheelbase', ['r9', 'r5', 'alpha', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923']],
+  ['Wheelbase', ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923']],
   ['Steering wheel', ['es', 'cs']],
   ['Pedals', ['crp2', 'lite', 'clutch', 't3pa', 'lg']],
   ['Shifter', ['sgp', 'hgp']],
@@ -115,3 +126,19 @@ export const START: PartId[] = [
 /** Each part has its own model file. MOZA's mounting plate has one too, because it comes with any shifter or handbrake. */
 export type ModelId = PartId | 'plate'
 export const MODEL_IDS: ModelId[] = [...PART_IDS, 'plate']
+
+/** What to buy for these parts, one line per store page: parts sold only together are one purchase. */
+export function order(parts: PartId[]) {
+  const lines = new Map<string, { names: string[]; store: string; price: number }>()
+  for (const id of parts) {
+    // The G923 comes with the same pedals as the G29
+    const { store, price } = CATALOG[id === 'lg' && parts.includes('g923') ? 'g923' : id]
+    const line = lines.get(store)
+    if (line) line.names.push(CATALOG[id].name)
+    else lines.set(store, { names: [CATALOG[id].name], store, price })
+  }
+  return [...lines.values()]
+}
+
+const EUROS = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' })
+export const money = (price: number) => EUROS.format(price)
