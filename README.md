@@ -8,16 +8,19 @@ npm run dev
 npm run build
 ```
 
-- `src/catalog.ts`: the parts, their store links and prices, the total, and the shelves they are listed on
-- `src/viewer.ts`: the 3D scene, what fits with what, dragging and collisions
+- `src/catalog.ts`: the parts, their store links and prices, the total, and the steps of the builder
+- `src/viewer.ts`: the 3D scene, dragging and collisions
+- `src/fit.ts`: what goes with what. `node src/dev/fit.check.ts` checks it
 - `src/preset.ts`: the parts as a link
-- `src/App.vue`, `src/components/PartCard.vue`: the page
+- `src/components/LandingPage.vue`: the start page with the popular rigs
+- `src/components/RigBuilder.vue`: the builder, step by step
+- `src/assets/rigs`: the pictures of whole rigs on the start page
 - `src/assets/models`: one GLB per part, loaded when the part is picked
 - `src/assets/pictures`: the card pictures
 
 ## Share links
 
-The address always holds the parts on screen as one hexadecimal number, so a link shares them without a server. Each part is one bit: its `id` in `CATALOG`.
+In the builder the address always holds the parts on screen as one hexadecimal number. Without one it is the start page. So a link shares a rig without a server. Each part is one bit: its `id` in `CATALOG`.
 
 Never change an `id`, and never give the `id` of a removed part to a new one. Then old links keep working, also when parts are added, moved, renamed or removed.
 
@@ -45,8 +48,9 @@ npx @gltf-transform/cli meshopt part.glb src/assets/models/part.glb --quantize-p
 ### Add a part
 
 1. Add `src/assets/models/<id>.glb`.
-2. Add the part to `CATALOG`, with the next free `id` and its regular store price, and to a shelf in `src/catalog.ts`.
-3. In `src/viewer.ts`, add what it hangs on to `HOME`, and what it replaces to `EITHER`.
-4. Save its picture from `/pictures.html` as `src/assets/pictures/<id>.webp`.
+2. Add the part to `CATALOG`, with the next free `id` its brand and its regular store price, and to a step in `STEPS`, both in `src/catalog.ts`.
+3. In `src/viewer.ts`, add what it hangs on to `HOME`.
+4. If it plugs only into some wheelbases, such as a wheel or pedals without their own USB cable, add these to `BASES` in `src/fit.ts`. If some cockpits have no place for it, add it to `NOT` there.
+5. Save its picture from `/pictures.html` as `src/assets/pictures/<id>.webp`.
 
-A frame also goes in `RIGS` in `src/catalog.ts`, and in `FRAMES` in `src/viewer.ts` instead of step 3: where its plates are, and what does not fit it. `docs/dimensions/rigs.md` has the dimensions of the frames and their seat holes.
+A cockpit goes in `FRAMES` in `src/viewer.ts` instead of step 3: where its plates are. What it does not hold goes in `NOT`. `docs/dimensions/rigs.md` has the dimensions of the frames and their seat holes.

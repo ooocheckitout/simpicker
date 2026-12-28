@@ -1,6 +1,6 @@
 // Draws the card pictures as download links. Open /pictures.html on the dev server, save them into src/assets/pictures
 import * as T from 'three'
-import { PART_IDS, START } from '../catalog'
+import { PART_IDS } from '../catalog'
 import { createViewer } from '../viewer'
 
 function addDownload(name: string, blob: Blob) {
@@ -19,13 +19,11 @@ function addDownload(name: string, blob: Blob) {
 }
 
 const canvas = document.querySelector<HTMLCanvasElement>('#stage')!
-const { inside } = await createViewer(canvas, () => {})
-const { gl, scene, floor, meshes, OWN, need, add, apply, flat, d, x, y } = inside
+const { inside } = await createViewer(canvas, [], () => {})
+const { gl, scene, floor, meshes, OWN, need, flat, d, x, y } = inside
 await need(PART_IDS)
 
 // Each part alone, seen from the start direction
-START.forEach(add)
-apply()
 const W = 256,
   H = 168,
   eye = new T.OrthographicCamera(),
