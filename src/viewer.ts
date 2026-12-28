@@ -474,7 +474,7 @@ export async function createViewer(
     }, ms)
   }
   ctl.addEventListener('start', hold)
-  ctl.addEventListener('end', () => rest(5000))
+  ctl.addEventListener('end', () => rest(0))
   rest(0)
   async function usdz(): Promise<Blob> {
     const { USDZExporter } = await import('three/addons/exporters/USDZExporter.js')

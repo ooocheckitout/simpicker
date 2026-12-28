@@ -44,7 +44,7 @@ defineEmits<{ toggle: [] }>()
       </svg>
       {{ name }}
     </button>
-    <p v-if="against.length" :title="against.join(', ')" class="px-2.5 py-[9px] text-[13px] text-soft">
+    <p v-if="against.length" class="px-2.5 py-[9px] text-[13px] text-soft">
       Not with {{ against[0] }}<template v-if="against.length > 1"> +{{ against.length - 1 }}</template>
     </p>
     <a

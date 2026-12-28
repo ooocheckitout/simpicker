@@ -221,7 +221,6 @@ async function copyLink() {
           <button
             type="button"
             aria-label="View in my room"
-            title="View in my room"
             :aria-busy="preparing"
             :aria-expanded="hasAR ? undefined : menu === 'ar'"
             :disabled="preparing || !on.length"
