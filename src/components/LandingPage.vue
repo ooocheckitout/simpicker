@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { money, START, total, type PartId } from '../catalog'
-import { write } from '../preset'
+import { write } from '../link'
 import IconLine from './IconLine.vue'
 import SiteHeader from './SiteHeader.vue'
 

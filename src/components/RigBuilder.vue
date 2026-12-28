@@ -2,7 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
 import { CATALOG, money, PART_IDS, START, STEP_NAMES, STEPS, total, type PartId, type Step } from '../catalog'
 import { against, sound } from '../fit'
-import { read, write } from '../preset'
+import { read, write } from '../link'
 import type { Viewer } from '../viewer'
 import IconLine from './IconLine.vue'
 import PartCard from './PartCard.vue'

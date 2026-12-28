@@ -11,7 +11,7 @@ npm run build
 - `src/catalog.ts`: the parts, their store links and prices, the total, and the steps of the builder
 - `src/viewer.ts`: the 3D scene, dragging and collisions
 - `src/fit.ts`: what goes with what. `node src/dev/fit.check.ts` checks it
-- `src/preset.ts`: the parts as a link
+- `src/link.ts`: the parts as a link. `node src/dev/link.check.ts` checks it
 - `src/components/LandingPage.vue`: the start page with the popular rigs
 - `src/components/RigBuilder.vue`: the builder, step by step
 - `src/assets/rigs`: the pictures of whole rigs on the start page
@@ -20,9 +20,17 @@ npm run build
 
 ## Share links
 
-In the builder the address always holds the parts on screen as one hexadecimal number. Without one it is the start page. So a link shares a rig without a server. Each part is one bit: its `id` in `CATALOG`.
+In the builder the address always holds the parts on screen, as a code such as `#hL2kWN`. Without one it is the start page. The code holds the rig itself, so there is no server.
 
-Never change an `id`, and never give the `id` of a removed part to a new one. Then old links keep working, also when parts are added, moved, renamed or removed.
+1. Every set of up to 10 parts has a number. Sets are in the order of their highest `id`, then the next one, and so on. A new part gets a higher `id`, so its sets come after all others and no number changes.
+2. The number is scrambled, so rigs that differ by one part get codes that look nothing alike.
+3. It is written in 47 letters and digits, without vowels and without `0`, `1` and `5`. The same parts always give the same code.
+
+A code has 6 letters while all ids are below 48. With higher ones some rigs get 7. Old codes stay the same.
+
+Never change an `id`, and never give the `id` of a removed part to a new one. Then old links keep working, also when parts are added, moved, renamed or removed. `node src/dev/link.check.ts` checks it.
+
+A rig has at most one part of each of the nine steps, and the clutch: 10 parts. Another step needs a second kind of link, with a mark in front, next to this one.
 
 ## Models
 
