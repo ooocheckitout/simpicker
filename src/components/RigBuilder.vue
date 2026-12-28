@@ -58,7 +58,6 @@ onMounted(async () => {
     })
     if (gone) return made.dispose()
     viewer.value = made
-    if (import.meta.env.DEV) Object.assign(window, { view: made })
     if (location.hash.slice(1) !== first) await follow()
     else if (!problem.value) sync()
   } catch (e) {

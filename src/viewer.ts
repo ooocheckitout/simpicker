@@ -505,6 +505,6 @@ export async function createViewer(
     open,
     usdz,
     dispose,
-    inside: { gl, scene, floor, cam, draw: render, meshes, OWN, need, flat, d, x, y },
+    inside: { gl, scene, floor, meshes, OWN, need, flat, d, x, y },
   }
 }
