@@ -69,15 +69,43 @@ export const CATALOG = {
     store: 'https://www.logitechg.com/en-eu/shop/p/g923-trueforce-sim-racing-wheel',
     price: 379.99,
   },
+  trophy: {
+    id: 28,
+    name: 'Playseat Trophy',
+    store: 'https://www.logitechg.com/en-eu/shop/p/playseat-trophy-sim-racing-seat',
+    price: 599.99,
+  },
+  challenge: {
+    id: 29,
+    name: 'Playseat Challenge X',
+    store: 'https://www.logitechg.com/en-eu/shop/p/playseat-challenge-x-sim-racing-seat',
+    price: 299.99,
+  },
+  // Without a seat
+  cgt: {
+    id: 30,
+    name: 'ClubSport GT Cockpit',
+    store: 'https://www.fanatec.com/eu/en/p/cockpits/cs_gt_c_blk/clubsport-gt-cockpit-black',
+    price: 914.95,
+  },
+  cslc: {
+    id: 31,
+    name: 'CSL Cockpit V1.5',
+    store: 'https://www.fanatec.com/eu/en/p/cockpits/crd-9010009-ww/csl-cockpit-v1-5',
+    price: 249.95,
+  },
 } satisfies Record<string, Part>
 
 type Part = { id: number; name: string; store: string; price: number }
 export type PartId = keyof typeof CATALOG
+/** The frames. There is always exactly one. */
+export const RIGS = ['gt1', 'ws', 'trophy', 'challenge', 'cgt', 'cslc'] as const satisfies PartId[]
+export type RigId = (typeof RIGS)[number]
 export const PART_IDS = Object.keys(CATALOG) as PartId[]
 if (new Set(PART_IDS.map((key) => CATALOG[key].id)).size < PART_IDS.length) throw new Error('Two parts have the same id')
 
 export const SHELVES: [title: string, parts: PartId[]][] = [
-  ['Rig', ['gt1', 'ws']],
+  ['Rig', [...RIGS]],
   ['Wheelbase', ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923']],
   ['Steering wheel', ['es', 'cs']],
   ['Pedals', ['crp2', 'lite', 'clutch', 't3pa', 'lg']],

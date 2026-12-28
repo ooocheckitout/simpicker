@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { MeshBVH } from 'three-mesh-bvh'
-import { MODEL_IDS, PART_IDS, START, type ModelId, type PartId } from './catalog'
+import { MODEL_IDS, PART_IDS, RIGS, START, type ModelId, type PartId, type RigId } from './catalog'
 
 const MODEL_URLS = import.meta.glob<string>('./assets/models/*.glb', {
   eager: true,
@@ -76,7 +76,7 @@ export async function createViewer(
   // By mesh name, first match wins: rubber and caps, bare steel, seat, the cockpit's plates. Then every other product is HOUSING and the cockpit's profiles are PROFILE
   const tones: [RegExp, T.Material][] = [
     [/^sc3\w+_accent/, tone('#f07800', 0.5, 0)],
-    [/^g923_accent/, tone('#0a9fd8', 0.5, 0)],
+    [/^(g923|trophy|challenge)_accent/, tone('#0a9fd8', 0.5, 0)],
     [/accent/, tone('#ffc800', 0.5, 0)],
     [
       /_cap|_covers|treqp_mat|grip|_pad|_heel|rubber|feet|slots|seams|belt|end_caps|corner_brackets/,
@@ -86,7 +86,8 @@ export async function createViewer(
       /bolts|_nut|j\d_pin|(tray|treq.)_\w*(joint|bolt|screws)|screws|pins|damper|_rod|shaft|flange|lever|t3pa_heads|lg_heads|hgp_(ports|marks)|slide|(clutch|brake|throttle)_arm|^ws_bolts/,
       tone('#aab0b6', 0.3, 0.9),
     ],
-    [/^seat_(cover|shell|cushion)/, tone('#45474b', 0.62, 0)],
+    [/^seat_(cover|shell|cushion)|_fabric/, tone('#45474b', 0.62, 0)],
+    [/^(cgt|cslc)_/, tone('#36383b', 0.5, 0.3)],
     [/^(seat|pivot|wheel|pedal)_/, HOUSING],
   ]
   // ---- The cockpit's brackets, caps and frame bolts come as one mesh each: split them so that every piece goes with its profile. x, y, z = middle of a triangle, rig mm
@@ -272,8 +273,7 @@ export async function createViewer(
             yield b
       }
   }
-  // ---- What moves between the two frames: MOUNTS.wheel and MOUNTS.pedals hang on the GT1 Evo's decks or on the stand's plates, MOUNTS.hbp, MOUNTS.sgp and MOUNTS.hgp on MOZA's plate or on the stand's shifter arm.
-  // Each frame gives the front edge of the plate, rig mm, and its tilt in degrees
+  // ---- What moves between the frames: on the GT1 Evo each of MOUNTS hangs on a moving part, on the others it is fixed to the scene
   const inner = (p: T.Object3D) => {
     const g = new T.Group()
     p.add(g)
@@ -285,6 +285,7 @@ export async function createViewer(
     hbp: inner(arm),
     sgp: inner(arm),
     hgp: inner(arm),
+    seat: inner(seat),
   }
   const r5 = inner(MOUNTS.wheel),
     rims = inner(MOUNTS.wheel),
@@ -296,32 +297,71 @@ export async function createViewer(
       new T.Matrix4().makeRotationZ(-a * k).setPosition(at(x, y, z)),
     K = 0.9152,
     DROP = 149 * (1 - K)
-  const CARRY: Record<keyof typeof MOUNTS, [T.Matrix4, T.Matrix4, Part]> = {
-    wheel: [edge(777 - DROP, 701 + DROP * Math.tan(9.1 * k), 9.1), edge(602, 781, 5), wheel],
-    pedals: [edge(1290, 252, -4.2), edge(1152, 192, -11), deck],
-    hbp: [edge(558.05, 509, 0, -35.73), edge(331, 594, 0, -107), arm],
-    sgp: [edge(544.65, 509, 0, 56.575), edge(378, 594, 0, -14.7), arm],
-    hgp: [edge(550, 509, 0, 90.15), edge(378, 594, 0, -8.7), arm],
+  // What each frame holds, and where. A frame without a place for a part does not take it, nor the parts in `not`.
+  // Each place is the front edge of the plate, rig mm, and its tilt in degrees. For the seat it is the middle between its rear bolts, under its slide
+  interface Frame {
+    at: Partial<Record<keyof typeof MOUNTS, T.Matrix4>>
+    along?: [T.Object3D, mm: number, tilt: number, left?: number][] // parts that sit further back on this frame's plate
+    not?: PartId[]
   }
+  const FRAMES: Record<RigId, Frame> = {
+    gt1: {
+      at: {
+        wheel: edge(777 - DROP, 701 + DROP * Math.tan(9.1 * k), 9.1),
+        pedals: edge(1290, 252, -4.2),
+        hbp: edge(558.05, 509, 0, -35.73),
+        sgp: edge(544.65, 509, 0, 56.575),
+        hgp: edge(550, 509, 0, 90.15),
+        seat: edge(52, 140, 0),
+      },
+    },
+    ws: {
+      at: {
+        wheel: edge(602, 781, 5),
+        pedals: edge(1152, 192, -11),
+        hbp: edge(331, 594, 0, -107),
+        sgp: edge(378, 594, 0, -14.7),
+        hgp: edge(378, 594, 0, -8.7),
+      },
+      along: [
+        [r5, 12.9, 9.1], // one bolt row of the R5 goes in the R9's holes, the other has none
+        [t300, -13.6, 9.1],
+        [g29, -12, 9.1], // the stand's plate is deeper than Sim-Lab's deck: the step under each body must clear its edge
+        [t3pa, -57, -4.2],
+        [lg, -15, -4.2, 3], // slots 160 and 90 mm behind the front edge of the stand's pedal plate
+      ],
+    },
+    // Playseat's Fit Checker says which wheelbases and pedals go on these two. Each has its own seat
+    trophy: {
+      at: { wheel: edge(764, 612, 5), pedals: edge(1322, 135, -10) },
+      not: ['sc3pro', 'sc3sport'],
+    },
+    challenge: {
+      at: { wheel: edge(764, 704, 5), pedals: edge(1281, 158, -13) },
+      not: ['sc3pro', 'sc3sport', 'crp2', 'clutch'],
+    },
+    // Fanatec sells the shifter mounts of these two separately
+    cgt: { at: { wheel: edge(764, 603, 5), pedals: edge(1378, 218, -12), seat: edge(187.2, 53.8, -5.10) } },
+    cslc: { at: { wheel: edge(764, 668, 5), pedals: edge(1287, 240, -14), seat: edge(56, 149, 0) } },
+  }
+  const homes = Object.fromEntries(Object.entries(MOUNTS).map(([i, g]) => [i, g.parent!]))
   const along = (g: T.Object3D, mm: number, a: number, left = 0) =>
     g.position.set(mm * Math.cos(a * k), -mm * Math.sin(a * k), -left).divideScalar(1000) // along a tilted plate, and to the driver's left
-  function carry(ws: boolean) {
+  function carry(rig: RigId) {
     for (const i of Object.keys(MOUNTS) as (keyof typeof MOUNTS)[]) {
       const g = MOUNTS[i],
-        [from, to, home] = CARRY[i]
-      ;(ws ? scene : home).add(g)
-      ;(ws ? to.clone().multiply(from.clone().invert()) : new T.Matrix4()).decompose(
+        to = rig === 'gt1' ? undefined : FRAMES[rig].at[i]
+      ;(rig === 'gt1' ? homes[i]! : scene).add(g)
+      ;(to?.clone().multiply(FRAMES.gt1.at[i]!.clone().invert()) ?? new T.Matrix4()).decompose(
         g.position,
         g.quaternion,
         g.scale,
       )
     }
-    along(r5, ws ? 12.9 : 0, 9.1) // on the stand one bolt row of the R5 goes in the R9's holes, the other has none
-    along(t300, ws ? -13.6 : 0, 9.1)
-    along(g29, ws ? -12 : 0, 9.1) // the stand's plate is deeper than Sim-Lab's deck: the step under each body must clear its edge
-    along(t3pa, ws ? -57 : 0, -4.2)
-    along(lg, ws ? -15 : 0, -4.2, ws ? 3 : 0) // slots 160 and 90 mm behind the front edge of the stand's pedal plate
-    along(rims, on.has('r9') ? -26.7 : ws ? 12.9 : 0, 9.1)
+    for (const g of [r5, rims, t300, g29, t3pa, lg]) g.position.set(0, 0, 0)
+    for (const a of FRAMES[rig].along ?? []) along(...a)
+    if (on.has('r9')) along(rims, -26.7, 9.1)
+    else rims.position.copy(r5.position)
   }
   // ---- Trays
   const tilt = (name: string, pivot: T.Vector3, a: number, o: RegExp, parent = upr) =>
@@ -349,14 +389,14 @@ export async function createViewer(
     sgp: MOUNTS.sgp,
     hgp: MOUNTS.hgp,
     plate: arm,
-    seat,
+    seat: MOUNTS.seat,
     pad,
   }
   // ---- Parts to add and remove
   const OWN = Object.fromEntries(MODEL_IDS.map((i) => [i, []])) as unknown as Record<ModelId, Mesh[]> // the meshes of each loaded model
   const on = new Set<PartId>()
   const EITHER: PartId[][] = [
-    ['gt1', 'ws'],
+    [...RIGS],
     ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923'],
     ['es', 'cs'],
     ['crp2', 'lite', 't3pa', 'lg'],
@@ -364,24 +404,23 @@ export async function createViewer(
     ['sim', 'treq', 'adv'],
   ] // one of each at most, and always a frame
   let lastBase: PartId = 'r9'
-  const cockpit = () => on.has('gt1'),
+  const rig = () => RIGS.find((i) => on.has(i)) ?? 'gt1',
+    cockpit = () => rig() === 'gt1',
     base = () => on.has('r9') || on.has('r5'),
-    // what a part needs before it has something to sit on. The accessories and the seat bolt to the aluminium profiles
+    // what a part needs before it has something to sit on
     held_by: Partial<Record<PartId, () => unknown>> = {
       clutch: () => on.has('crp2'),
       es: base, // MOZA's quick release fits MOZA's bases
       cs: base,
-      seat: cockpit,
-      sim: cockpit,
-      treq: cockpit,
-      adv: cockpit,
-      pad: cockpit,
     },
-    shown = (i: PartId) => on.has(i) && (!held_by[i] || !!held_by[i]())
-  const GT1_ONLY = new Set<PartId>(['seat', 'sim', 'treq', 'adv', 'pad']),
-    fits = (i: PartId) => cockpit() || !GT1_ONLY.has(i)
-  const FRAMES = new Set<PartId>(['gt1', 'ws']),
-    RIMS = new Set<PartId>(['es', 'cs'])
+    shown = (i: PartId) => on.has(i) && fits(i) && (!held_by[i] || !!held_by[i]())
+  const PROFILES = new Set<PartId>(['sim', 'treq', 'adv', 'pad']) // these bolt to the GT1 Evo's aluminium profiles
+  function fits(i: PartId) {
+    const { at, not } = FRAMES[rig()],
+      mount = (Object.keys(MOUNTS) as (keyof typeof MOUNTS)[]).find((m) => HOME[i] === MOUNTS[m])
+    return (!mount || !!at[mount]) && !not?.includes(i) && (cockpit() || !PROFILES.has(i))
+  }
+  const RIMS = new Set<PartId>(['es', 'cs'])
   function add(i: PartId) {
     for (const g of EITHER) if (g.includes(i)) for (const x of g) on.delete(x)
     on.add(i)
@@ -391,8 +430,8 @@ export async function createViewer(
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     loading = new Set<PartId>()
   function rest() {
-    carry(false)
-    for (const g of [r5, rims, t300, g29, t3pa, lg]) g.position.set(0, 0, 0)
+    carry('gt1')
+    rims.position.set(0, 0, 0)
     for (const p of Object.values(PARTS)) {
       put(p, p.v0)
       if (p.axis === 'x') p.position.y = 0
@@ -463,7 +502,7 @@ export async function createViewer(
   /** Adds the part or removes it. Fails when its model cannot be loaded, and then nothing changes. */
   function toggle(i: PartId): Promise<void> {
     return inTurn(async () => {
-      if ((FRAMES.has(i) && on.has(i)) || !fits(i)) return
+      if (i === rig() || !fits(i)) return
       if (!shown(i))
         await fetchAll(
           [
@@ -480,19 +519,20 @@ export async function createViewer(
   function open(parts: PartId[]): Promise<void> {
     return inTurn(async () => {
       await fetchAll(parts)
-      const ws = on.has('ws')
+      const was = rig()
       on.clear()
       parts.forEach(add)
       apply()
       picked = null
       reset()
-      if (on.has('ws') !== ws) refit()
+      if (rig() !== was) refit()
       report()
     })
   }
   function change(i: PartId) {
     const had = [...on],
       hadBase = lastBase,
+      hadRig = rig(),
       was = meshes.filter((m) => m.visible),
       at0 = new Map(meshes.map((m) => [m, holder(m)]))
     if (shown(i)) on.delete(i)
@@ -500,7 +540,7 @@ export async function createViewer(
       add(i)
       if (!shown(i)) add(i === 'clutch' ? 'crp2' : lastBase)
     }
-    const frame = on.has('ws') !== had.includes('ws')
+    const frame = rig() !== hadRig
     apply()
     const [by] = touching(meshes.filter((m) => m.visible && (!was.includes(m) || holder(m) !== at0.get(m))))
     if (by) {
@@ -518,14 +558,16 @@ export async function createViewer(
     report()
   }
   function apply() {
-    carry(!cockpit())
+    carry(rig())
     for (const i of PART_IDS) for (const m of OWN[i]) m.visible = shown(i)
     for (const m of OWN.plate) m.visible = cockpit() && (shown('hbp') || shown('sgp') || shown('hgp')) // MOZA's plate carries them, the stand has its own
     for (const i of ['sgp', 'hgp'] as const)
       for (const m of OWN[i])
         if (m.userData.n.startsWith('bolts_'))
           m.visible = shown(i) && /_stand/.test(m.userData.n) !== cockpit() // four M6 in other threads on the stand than on MOZA's plate
-    for (const m of named(/^bolts_r5_front/)) m.visible = shown('r5') && cockpit() // the stand takes two bolts, not four
+    for (const m of named(/^bolts_r5_front/)) m.visible = shown('r5') && !on.has('ws') // the stand takes two bolts, not four
+    for (const m of named(/^seat_(slide|side_brackets)|^bolts_seat/)) m.visible &&= rig() !== 'cgt' // its own brackets hold the shell by the side holes
+    for (const m of named(/^bolts_lite/)) m.visible &&= rig() !== 'challenge' && rig() !== 'cslc' // which of their holes it takes is not known
     scene.updateMatrixWorld()
   }
   const report = () =>
@@ -576,8 +618,8 @@ export async function createViewer(
     })
   let pts: Point[] = []
   function aimAt() {
-    const seen = meshes.filter((m) => m.visible || (!cockpit() && OWN.cs.includes(m)))
-    box.makeEmpty() // on the stand, always leave room for the steering wheel
+    const seen = meshes.filter((m) => m.visible || (!cockpit() && (OWN.cs.includes(m) || (fits('seat') && OWN.seat.includes(m)))))
+    box.makeEmpty() // on the other frames, always leave room for the steering wheel and the seat
     for (const m of seen) box.expandByObject(m)
     box.getCenter(c)
     pts = flat(seen, c)

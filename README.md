@@ -1,6 +1,6 @@
 # simpicker
 
-Sim racing rig configurator in 3D. Add wheelbases, wheels, pedals, shifters, a seat and trays to a Sim-Lab GT1 Evo cockpit or a Next Level Racing Wheel Stand 2.0, and slide the parts along their real slots.
+Sim racing rig configurator in 3D. Add wheelbases, wheels, pedals, shifters, a seat and trays to a Sim-Lab GT1 Evo, Playseat or Fanatec cockpit or a Next Level Racing Wheel Stand 2.0, and slide the parts of the GT1 Evo along their real slots.
 
 ```sh
 npm install
@@ -48,3 +48,5 @@ npx @gltf-transform/cli meshopt part.glb src/assets/models/part.glb --quantize-p
 2. Add the part to `CATALOG`, with the next free `id` and its regular store price, and to a shelf in `src/catalog.ts`.
 3. In `src/viewer.ts`, add what it hangs on to `HOME`, and what it replaces to `EITHER`.
 4. Save its picture from `/pictures.html` as `src/assets/pictures/<id>.webp`.
+
+A frame also goes in `RIGS` in `src/catalog.ts`, and in `FRAMES` in `src/viewer.ts` instead of step 3: where its plates are, and what does not fit it. `docs/dimensions/rigs.md` has the dimensions of the frames and their seat holes.

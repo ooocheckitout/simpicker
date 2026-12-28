@@ -1,5 +1,5 @@
 // A link is one hexadecimal number with a bit for each part: its id in CATALOG
-import { CATALOG, PART_IDS, type PartId } from './catalog'
+import { CATALOG, PART_IDS, RIGS, type PartId } from './catalog'
 
 const bit = (key: PartId) => 1n << BigInt(CATALOG[key].id)
 
@@ -10,5 +10,5 @@ export function read(link: string): PartId[] | null {
   if (!/^[\da-f]{1,99}$/i.test(link)) return null
   const all = BigInt('0x' + link),
     parts = PART_IDS.filter((id) => all & bit(id))
-  return parts.includes('gt1') || parts.includes('ws') ? parts : null
+  return RIGS.some((rig) => parts.includes(rig)) ? parts : null
 }
