@@ -3,12 +3,12 @@
 // price = the regular price there on 28 December 2026, in euros, without discounts. It
 // includes VAT: Dutch at Sim-Lab, German at Next Level Racing, Polish (23%) at Simucube. Shops may change it with the visitor's country
 // MOZA sells the R5, ES and SR-P Lite only together, as the R5 Bundle
-// Thrustmaster and Logitech sell each wheel only together with its pedals
+// Thrustmaster and Logitech sell each wheel only together with its pedals, and the RS50 here is the set with its wheel
 const T300_SET = { store: 'https://shop.thrustmaster.com/en_eu/t300-rs-gt-edition.html', price: 399.99 }
 const G29_SET = { store: 'https://www.logitechg.com/en-eu/shop/p/driving-force-racing-wheel', price: 349.99 }
 const R5_SET = { store: 'https://eu.mozaracing.com/products/r5-racing-bundle', price: 479 }
 const MOZA = 'https://eu.mozaracing.com/products/'
-const FANATEC = 'https://www.fanatec.com/eu/en/p/pedals/'
+const FANATEC = 'https://www.fanatec.com/eu/en/p/'
 const TREQ = 'https://www.treq-sim.com/shop/accessories-5/'
 
 // id = the part's number in shared links. Never change one, and never give the id of a removed part to a new one.
@@ -86,14 +86,70 @@ export const CATALOG = {
   cgt: {
     id: 30,
     name: 'ClubSport GT Cockpit',
-    store: 'https://www.fanatec.com/eu/en/p/cockpits/cs_gt_c_blk/clubsport-gt-cockpit-black',
+    store: FANATEC + 'cockpits/cs_gt_c_blk/clubsport-gt-cockpit-black',
     price: 914.95,
   },
   cslc: {
     id: 31,
     name: 'CSL Cockpit V1.5',
-    store: 'https://www.fanatec.com/eu/en/p/cockpits/crd-9010009-ww/csl-cockpit-v1-5',
+    store: FANATEC + 'cockpits/crd-9010009-ww/csl-cockpit-v1-5',
     price: 249.95,
+  },
+  // Sold in the store as a set with its wheel: rsw has the same page and price
+  rs50: {
+    id: 32,
+    name: 'RS50 wheelbase',
+    store: 'https://www.logitechg.com/en-eu/shop/p/rs50-system',
+    price: 649.99,
+  },
+  csdd: {
+    id: 33,
+    name: 'ClubSport DD+',
+    store: FANATEC + 'wheel-bases/cs_dd+_eu/clubsport-dd-plus-eu',
+    price: 799.95,
+  },
+  csldd: {
+    id: 34,
+    name: 'CSL DD (5 Nm)',
+    store: FANATEC + 'wheel-bases/csl_dd_qr2l_90_eu/csl-dd-qr2l-5-nm-eu',
+    price: 329.95,
+  },
+  // The RS Wheel Hub with the RS Round Wheel, as sold in the RS50 System
+  rsw: { id: 35, name: 'RS Round Wheel', store: 'https://www.logitechg.com/en-eu/shop/p/rs50-system', price: 649.99 },
+  // Sold only with the ClubSport DD+, as the ClubSport Racing Wheel F1
+  csf1: {
+    id: 36,
+    name: 'ClubSport F1 wheel',
+    store: FANATEC + 'racing-wheels/cs_rw_f1_eu/clubsport-racing-wheel-f1-eu',
+    price: 1149.95,
+  },
+  p1v2: {
+    id: 37,
+    name: 'CSL P1 V2 wheel',
+    store: FANATEC + 'steering-wheels/csl_sw_p1_v2r_qr2l/csl-steering-wheel-p1-v2-qr2-lite',
+    price: 139.95,
+  },
+  // Sold only with the ClubSport DD+, as the Gran Turismo DD Extreme
+  gtdx: {
+    id: 38,
+    name: 'GT Extreme wheel',
+    store: FANATEC + 'sim-racing-bundles/gt_dd_ext_eu/gran-turismo-dd-extreme-eu',
+    price: 1099.95,
+  },
+  rsp: { id: 39, name: 'RS Pedals', store: 'https://www.logitechg.com/en-eu/shop/p/rs-pedals', price: 149.99 },
+  csp3: { id: 40, name: 'ClubSport Pedals V3', store: FANATEC + 'pedals/csp_v3/clubsport-pedals-v3', price: 329.95 },
+  cslp: { id: 41, name: 'CSL Pedals', store: FANATEC + 'pedals/csl_p/csl-pedals', price: 99.95 },
+  gtseat: {
+    id: 42,
+    name: 'GT Cockpit Seat',
+    store: FANATEC + 'cockpits/crd-9010003-ww/gt-cockpit-seat-black',
+    price: 339.95,
+  },
+  cslseat: {
+    id: 43,
+    name: 'CSL Cockpit Seat',
+    store: FANATEC + 'cockpits/csl_c_seat/csl-cockpit-seat',
+    price: 129.95,
   },
 } satisfies Record<string, Part>
 
@@ -107,9 +163,9 @@ if (new Set(PART_IDS.map((key) => CATALOG[key].id)).size < PART_IDS.length) thro
 
 export const SHELVES: [title: string, parts: PartId[]][] = [
   ['Rig', [...RIGS]],
-  ['Wheelbase', ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923']],
+  ['Wheelbase', ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923', 'rs50', 'csdd', 'csldd']],
   ['Steering wheel', ['es', 'cs', 'rsw', 'csf1', 'p1v2', 'gtdx']],
-  ['Pedals', ['crp2', 'lite', 'clutch', 't3pa', 'lg']],
+  ['Pedals', ['crp2', 'lite', 'clutch', 't3pa', 'lg', 'rsp', 'csp3', 'cslp']],
   ['Shifter', ['sgp', 'hgp']],
   ['Handbrake', ['hbp']],
   ['Seat', ['seat', 'gtseat', 'cslseat']],
@@ -125,8 +181,11 @@ export const MODEL_IDS: ModelId[] = [...PART_IDS, 'plate']
 
 /** The price of these parts. Parts sold only together share a store page, and are paid for once. */
 export function total(parts: PartId[]) {
-  // The G923 comes with the same pedals as the G29
-  const sold = parts.map((id) => CATALOG[id === 'lg' && parts.includes('g923') ? 'g923' : id])
+  // These two wheels come with the ClubSport DD+
+  const withBase = parts.includes('csf1') || parts.includes('gtdx')
+  const sold = parts
+    .filter((id) => id !== 'csdd' || !withBase)
+    .map((id) => CATALOG[id === 'lg' && parts.includes('g923') ? 'g923' : id]) // the G923 comes with the same pedals as the G29
   return [...new Map(sold.map((part) => [part.store, part.price])).values()].reduce((sum, price) => sum + price, 0)
 }
 

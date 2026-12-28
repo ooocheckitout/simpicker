@@ -51,7 +51,7 @@ Fanatec prints no dimensions of this seat.
 The seat rails are 330 apart, middle to middle, with their slots on top.
 
 - `gtseat`: yes. It has the same 290 side mount as the SLIDE seat, and needs side brackets and sliders.
-- `cslseat`: no. Its bolts go in from below, about 400 apart, so they miss the slots by about 35 on each side. It needs an adapter. The model stands on the rails only to be seen there.
+- `cslseat`: no. Its bolts go in from below, about 400 apart, so they miss the slots by about 35 on each side. It needs an adapter, so the app does not offer it there.
 
 ## Mounting holes in the rig's coordinates
 

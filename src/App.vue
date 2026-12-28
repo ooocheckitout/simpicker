@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
 import PartCard from './components/PartCard.vue'
-import { CATALOG, money, PART_IDS, SHELVES, START, total, type PartId } from './catalog'
+import { CATALOG, money, PART_IDS, RIGS, SHELVES, START, total, type PartId } from './catalog'
 import { read, write } from './preset'
 import { createViewer, type PartState, type Viewer } from './viewer'
 
@@ -20,6 +20,7 @@ const parts = shallowRef(
   ) as Record<PartId, PartState>,
 )
 const sum = computed(() => total(PART_IDS.filter((id) => parts.value[id].on)))
+const rig = computed(() => CATALOG[RIGS.find((id) => parts.value[id].on) ?? 'gt1'].name)
 const problem = ref('')
 const failed = shallowRef(false)
 let gone = false
@@ -164,6 +165,7 @@ onBeforeUnmount(() => {
             :key="id"
             v-bind="parts[id]"
             :name="CATALOG[id].name"
+            :rig="rig"
             :store="CATALOG[id].store"
             :price="money(CATALOG[id].price)"
             :picture="PICTURES[`./assets/pictures/${id}.webp`]!"

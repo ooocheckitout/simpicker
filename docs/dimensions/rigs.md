@@ -124,16 +124,22 @@ Fanatec publishes no dimensions of the assembled cockpit. Shops give different o
 | --- | --- | --- | --- | --- |
 | R5, R9, T300, G29, G923 | yes | yes | yes | yes |
 | Simucube 3 | no | no | yes | yes |
+| RS50 | yes | yes | yes | yes |
+| ClubSport DD+, CSL DD | yes | no | yes | yes |
 | CRP2, clutch | yes | no | yes | yes |
 | SR-P Lite, T3PA-GT, G29 / G923 pedals | yes | yes | yes | yes |
 | Shifters, handbrake | no | no | no | no |
-| SLIDE R1 seat | no | no | yes | yes |
+| RS Pedals, ClubSport Pedals V3, CSL Pedals | yes | yes | yes | yes |
+| SLIDE R1, GT Cockpit Seat | no | no | yes | yes |
+| CSL Cockpit Seat | no | no | no | yes |
 | Trays, mouse pad | no | no | no | no |
 
 - **Playseat**: as in Playseat's [Fit Checker][fit]. It lists only the Simucube 2, which does not fit either frame. The Simucube 3 is not listed, so it counts as not fitting. For the Challenge X it says no to the CRP2. Playseat adds that it does not recommend direct drive on the Challenge X, although the R5 and R9 can be mounted.
 - **Fanatec**: both take wheelbases and pedals of other makers, says Fanatec. No list names the parts in this catalog.
 - **Shifters and handbrake**: Fanatec sells the mounts for its cockpits separately. The Trophy comes without one. The Challenge X has a bar for a shifter with a single row of holes; whether the four holes of a MOZA shifter match it is not known, so shifters are off.
 - **Seat**: a Playseat is a seat. Trays and the mouse pad need the GT1 Evo's aluminium profiles.
+- **GT Cockpit Seat** on `cgt`: the shell is wider than the 452 mm between the brackets near their upper front corners, by up to about 20 mm on each side in the model. Both widths are estimated. Fanatec sells the two for each other, so one of the estimates is off.
+- **CSL Cockpit Seat** on `cslc`: its bolts miss the outer slots by about 7 mm sideways, and the heads of the cockpit's own bolts go up to 5 mm into the cushion. The real plates slide on their rods, the model has them fixed.
 - **SR-P Lite** on `challenge` and `cslc`: the makers say it can be mounted, but not through which holes. Its bolts are not drawn there.
 
 [trophy]: https://www.logitechg.com/en-eu/shop/p/playseat-trophy-sim-racing-seat

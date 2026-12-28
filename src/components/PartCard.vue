@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { CATALOG } from '../catalog'
-
 defineProps<{
   name: string
   store: string
+  rig: string
   price: string
   picture: string
   on: boolean
@@ -21,7 +20,7 @@ defineEmits<{ toggle: [] }>()
       :aria-pressed="on"
       :aria-busy="loading"
       :disabled="!fits || !ready"
-      :title="fits ? undefined : `Does not fit the ${CATALOG.ws.name}`"
+      :title="fits ? undefined : `Does not fit the ${rig}`"
       class="relative flex h-31 w-full cursor-pointer flex-col justify-end rounded-2xl px-2.5 pb-2.5 text-left outline-offset-2 outline-ink focus-visible:outline-3 disabled:cursor-not-allowed aria-pressed:bg-accent aria-busy:animate-pulse max-[759px]:h-28"
       :class="fits ? 'bg-card' : 'bg-[#f8f8f9] text-[#7b8087]'"
       @click="$emit('toggle')"
