@@ -334,6 +334,9 @@ export async function createViewer(
     r9: MOUNTS.wheel,
     sc3pro: MOUNTS.wheel,
     sc3sport: MOUNTS.wheel,
+    rs50: MOUNTS.wheel,
+    csdd: MOUNTS.wheel,
+    csldd: MOUNTS.wheel,
     r5,
     t300,
     g29,
@@ -357,7 +360,7 @@ export async function createViewer(
   const on = new Set<PartId>()
   const EITHER: PartId[][] = [
     ['gt1', 'ws'],
-    ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923'],
+    ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923', 'rs50', 'csdd', 'csldd'],
     ['es', 'cs'],
     ['crp2', 'lite', 't3pa', 'lg'],
     ['sgp', 'hgp'],

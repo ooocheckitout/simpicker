@@ -69,6 +69,25 @@ export const CATALOG = {
     store: 'https://www.logitechg.com/en-eu/shop/p/g923-trueforce-sim-racing-wheel',
     price: 379.99,
   },
+  // Sold in the store as a set with its wheel: rsw has the same page and price
+  rs50: {
+    id: 32,
+    name: 'RS50 wheelbase',
+    store: 'https://www.logitechg.com/en-eu/shop/p/rs50-system',
+    price: 649.99,
+  },
+  csdd: {
+    id: 33,
+    name: 'ClubSport DD+',
+    store: 'https://www.fanatec.com/eu/en/p/wheel-bases/cs_dd+_eu/clubsport-dd-plus-eu',
+    price: 799.95,
+  },
+  csldd: {
+    id: 34,
+    name: 'CSL DD (5 Nm)',
+    store: 'https://www.fanatec.com/eu/en/p/wheel-bases/csl_dd_qr2l_90_eu/csl-dd-qr2l-5-nm-eu',
+    price: 329.95,
+  },
 } satisfies Record<string, Part>
 
 type Part = { id: number; name: string; store: string; price: number }
@@ -78,7 +97,7 @@ if (new Set(PART_IDS.map((key) => CATALOG[key].id)).size < PART_IDS.length) thro
 
 export const SHELVES: [title: string, parts: PartId[]][] = [
   ['Rig', ['gt1', 'ws']],
-  ['Wheelbase', ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923']],
+  ['Wheelbase', ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923', 'rs50', 'csdd', 'csldd']],
   ['Steering wheel', ['es', 'cs']],
   ['Pedals', ['crp2', 'lite', 'clutch', 't3pa', 'lg']],
   ['Shifter', ['sgp', 'hgp']],
