@@ -845,6 +845,24 @@ export async function createViewer(
     render() // at once: a new size clears the canvas, and this runs after the frame's own callbacks
   })
   resize.observe(stage)
+  /** The rig as it stands now, for AR on an iPhone: true size, the middle of its footprint on the floor at the origin. */
+  async function usdz(): Promise<Blob> {
+    const { USDZExporter } = await import('three/addons/exporters/USDZExporter.js')
+    scene.updateMatrixWorld()
+    const seen = meshes.filter((m) => m.visible),
+      all = new T.Box3()
+    for (const m of seen) all.expandByObject(m, true)
+    const mid = all.getCenter(new T.Vector3()),
+      toFloor = new T.Matrix4().makeTranslation(-mid.x, -all.min.y, -mid.z),
+      rig = new T.Group()
+    for (const m of seen) {
+      const copy = new T.Mesh(m.geometry, m.userData.tone) // without the edge lines and the highlight
+      copy.matrixAutoUpdate = false
+      copy.matrix.multiplyMatrices(toFloor, m.matrixWorld)
+      rig.add(copy)
+    }
+    return new Blob([await new USDZExporter().parseAsync(rig)], { type: 'model/vnd.usdz+zip' })
+  }
   function dispose() {
     resize.disconnect()
     cancelAnimationFrame(frameAsked)
@@ -855,6 +873,7 @@ export async function createViewer(
     toggle,
     open,
     reset,
+    usdz,
     dispose,
     /** For src/dev/pictures.ts and checks from the console. */
     inside: { gl, scene, floor, cam, draw: render, meshes, OWN, PARTS, need, flat, d, x, y, move, range },

@@ -84,6 +84,34 @@ onBeforeUnmount(() => {
   viewer.value?.dispose()
 })
 
+// ---- AR. Safari on an iPhone or iPad opens a link with rel="ar" in AR Quick Look
+const hasAR = document.createElement('a').relList.supports('ar')
+const preparing = ref(false)
+async function viewInRoom() {
+  if (!viewer.value || preparing.value) return
+  problem.value = ''
+  preparing.value = true
+  try {
+    const url = URL.createObjectURL(await viewer.value.usdz())
+    if (gone) return URL.revokeObjectURL(url)
+    const link = document.createElement('a')
+    link.rel = 'ar'
+    link.href = url + '#allowsContentScaling=0' // always its real size
+    link.download = 'simpicker-rig.usdz'
+    link.append(document.createElement('img')) // Safari wants exactly one image in the link
+    link.hidden = true
+    document.body.append(link)
+    link.click()
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(url), 60_000) // Quick Look reads the file after the click
+  } catch (e) {
+    problem.value = 'The rig could not be prepared for AR. Try again.'
+    console.error(e)
+  } finally {
+    preparing.value = false
+  }
+}
+
 // ---- Steps
 const step = ref<Step>('Wheelbase')
 const steps = computed(() =>
@@ -169,15 +197,26 @@ async function copyLink() {
         <p v-if="!viewer" role="status" class="absolute inset-0 grid place-items-center p-8 text-center">
           {{ failed ? 'The 3D model could not be loaded. Reload the page to try again.' : 'Loading the 3D model…' }}
         </p>
-        <!-- parts slide only on the GT1 Evo -->
-        <button
-          v-if="viewer && on.includes('gt1')"
-          type="button"
-          class="absolute top-3 right-3 h-11 cursor-pointer rounded-2xl bg-white px-4.5 hover:bg-card"
-          @click="viewer.reset()"
-        >
-          Reset
-        </button>
+        <div v-if="viewer" class="absolute top-3 right-3 flex flex-col items-end gap-2">
+          <button
+            v-if="hasAR && on.length"
+            type="button"
+            :disabled="preparing"
+            class="h-11 cursor-pointer rounded-2xl bg-white px-4.5 hover:bg-card disabled:cursor-wait"
+            @click="viewInRoom"
+          >
+            <span aria-live="polite">{{ preparing ? 'Preparing…' : 'View in my room' }}</span>
+          </button>
+          <!-- parts slide only on the GT1 Evo -->
+          <button
+            v-if="on.includes('gt1')"
+            type="button"
+            class="h-11 cursor-pointer rounded-2xl bg-white px-4.5 hover:bg-card"
+            @click="viewer.reset()"
+          >
+            Reset
+          </button>
+        </div>
         <p
           v-if="problem"
           role="alert"
@@ -189,7 +228,7 @@ async function copyLink() {
       <nav
         ref="nav"
         aria-label="Steps"
-        class="flex w-33 flex-none flex-col gap-1 overflow-y-auto border-r border-line px-2 py-3 [scrollbar-width:none] max-[759px]:w-auto max-[759px]:flex-row max-[759px]:overflow-x-auto max-[759px]:overflow-y-hidden max-[759px]:border-0 max-[759px]:px-3.5 max-[759px]:py-2"
+        class="relative flex w-33 flex-none flex-col gap-1 overflow-y-auto border-r border-line px-2 py-3 [scrollbar-width:none] max-[759px]:w-auto max-[759px]:flex-row max-[759px]:overflow-x-auto max-[759px]:overflow-y-hidden max-[759px]:border-0 max-[759px]:px-3.5 max-[759px]:py-2"
       >
         <button
           v-for="s in steps"
