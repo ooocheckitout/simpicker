@@ -298,6 +298,7 @@ export async function createViewer(
     g29 = inner(MOUNTS.wheel),
     t3pa = inner(MOUNTS.pedals),
     lg = inner(MOUNTS.pedals),
+    lite = inner(MOUNTS.pedals),
     fan = inner(MOUNTS.pedals) // Fanatec's hole pattern, 275 x 248 mm, which Logitech uses too
   const gtseat = inner(MOUNTS.seat)
   const edge = (x: number, z: number, a: number, y = 290) =>
@@ -327,35 +328,61 @@ export async function createViewer(
       at: {
         wheel: edge(602, 781, 5),
         pedals: edge(1152, 192, -11),
-        hbp: edge(331, 594, 0, -107),
-        sgp: edge(378, 594, 0, -14.7),
-        hgp: edge(378, 594, 0, -8.7),
+        hbp: edge(391.3, 594, 0, -191.8),
+        hgp: edge(391.6, 594, 0, -100.8),
       },
       along: [
         [r5, 12.9, 9.1], // one bolt row of the R5 goes in the R9's holes, the other has none
         [t300, -13.6, 9.1],
         [g29, -12, 9.1], // the stand's plate is deeper than Sim-Lab's deck: the step under each body must clear its edge
-        [t3pa, -57, -4.2],
-        [lg, -15, -4.2, 3], // slots 160 and 90 mm behind the front edge of the stand's pedal plate
-        [fan, -22.5, -4.2], // heel bolts in the stand's slots 345 mm behind the front edge
+        [t3pa, -48.6, -4.2],
+        [lg, -5.2, -4.2], // rows 151 and 80 mm behind the front edge of the stand's pedal plate
+        [fan, -76.6, -4.2], // rows 151 and 399 mm behind it
       ],
+      not: ['sgp'], // its 20 x 125 mm pattern falls between the stand's slots
     },
     // Playseat's Fit Checker says which wheelbases and pedals go on these two. Each has its own seat
     trophy: {
       at: { wheel: edge(764, 612, 5), pedals: edge(1322, 135, -10) },
+      along: [
+        [t3pa, 28, -4.2],
+        [lg, 0, -4.2, -9],
+      ],
       not: ['sc3pro', 'sc3sport'],
     },
     challenge: {
-      at: { wheel: edge(764, 704, 5), pedals: edge(1281, 158, -13) },
+      at: { wheel: edge(764, 704, 5), pedals: edge(1289, 162, -18) },
+      along: [
+        [t3pa, 71, -4.2],
+        [lg, 80, -4.2],
+        [lite, 80, -4.2],
+        [fan, 40, -4.2],
+      ],
       not: ['sc3pro', 'sc3sport', 'csdd', 'csldd', 'crp2', 'clutch'],
     },
     // Fanatec sells the shifter mounts of these two separately
     cgt: {
-      at: { wheel: edge(764, 603, 5), pedals: edge(1378, 218, -12), seat: edge(187.2, 53.8, -5.1) },
-      gtseat: edge(183.2, 57.9, -3.54),
+      at: { wheel: edge(764, 603, 5), pedals: edge(1378, 218, -12), seat: edge(185.9, 64.7, -5.51) },
+      along: [
+        [t3pa, 10, -4.2],
+        [lg, 0, -4.2, -5],
+      ],
+      gtseat: edge(183.1, 68.8, -3.95),
     },
-    cslc: { at: { wheel: edge(764, 668, 5), pedals: edge(1287, 240, -14), seat: edge(56, 149, 0) } },
+    cslc: {
+      at: { wheel: edge(764, 668, 5), pedals: edge(1287, 240, -14), seat: edge(56, 149, 0) },
+      along: [
+        [t3pa, -9, -4.2],
+        [lg, -37, -4.2],
+      ],
+    },
   }
+  // The two Fanatec cockpits hold the seat between a left and a right half, which move to its sides
+  const HALVES = [1, -1].map((side) => {
+    const g = inner(scene)
+    HOMES.push([new RegExp(`^(cgt|cslc)_seat_.*_${side > 0 ? 'L' : 'R'}$`), g])
+    return [side, g] as const
+  })
   const homes = Object.fromEntries(Object.entries(MOUNTS).map(([i, g]) => [i, g.parent!]))
   const along = (g: T.Object3D, mm: number, a: number, left = 0) =>
     g.position.set(mm * Math.cos(a * k), -mm * Math.sin(a * k), -left).divideScalar(1000) // along a tilted plate, and to the driver's left
@@ -377,13 +404,22 @@ export async function createViewer(
         g.scale,
       )
     }
-    for (const g of [r5, t300, g29, t3pa, lg, fan]) g.position.set(0, 0, 0)
+    for (const g of [r5, t300, g29, t3pa, lg, lite, fan]) g.position.set(0, 0, 0)
     for (const a of FRAMES[rig].along ?? []) along(...a)
     const shaft = SHAFTS[[...on].find((i) => SHAFTS[i])!]
     if (shaft) {
       along(rims, shaft[0], 9.1)
       rims.position.add(new T.Vector3(Math.sin(9.1 * k), Math.cos(9.1 * k), 0).multiplyScalar(shaft[1] / 1000))
     } else rims.position.copy(r5.position)
+    const slim = on.has('seat') || on.has('gtseat')
+    for (const [side, g] of HALVES) {
+      // cgt: against the sides of Fanatec's shell, which is 16 mm wider at its front holes. cslc: plates under the seat's bolts, 400 or 330 mm apart
+      const hole = at(197, 290 + side * 226),
+        flush = rig === 'cgt' && on.has('gtseat')
+      g.rotation.y = flush ? side * 1.58 * k : 0
+      g.position.copy(hole).sub(hole.applyEuler(g.rotation))
+      g.position.z -= (side * (flush ? 1 : rig === 'cslc' && slim ? -35 : 0)) / 1000
+    }
     const own = FRAMES[rig].gtseat,
       drawn = FRAMES.gt1.at.seat!
     ;(own
@@ -417,7 +453,7 @@ export async function createViewer(
     gtdx: rims,
     crp2: MOUNTS.pedals,
     clutch: MOUNTS.pedals,
-    lite: MOUNTS.pedals,
+    lite,
     t3pa,
     lg,
     rsp: fan,
@@ -444,14 +480,14 @@ export async function createViewer(
     ['sim', 'treq', 'adv'],
     ['seat', 'gtseat', 'cslseat'],
   ] // one of each at most, and always a frame
-  // The bases each steering wheel fits. MOZA's, Logitech's and Fanatec's quick releases do not fit each other, and Fanatec sells csf1 and gtdx only with the ClubSport DD+
+  // The bases each steering wheel fits. MOZA's, Logitech's and Fanatec's quick releases do not fit each other. Every QR2 wheel fits every QR2 base
   const BASES: Partial<Record<PartId, PartId[]>> = {
     es: ['r9', 'r5'],
     cs: ['r9', 'r5'],
     rsw: ['rs50'],
-    csf1: ['csdd'],
+    csf1: ['csdd', 'csldd'],
     p1v2: ['csldd', 'csdd'],
-    gtdx: ['csdd'],
+    gtdx: ['csdd', 'csldd'],
   }
   let lastBases: PartId[] = [] // the latest first
   /** The base that comes with this wheel when there is none for it on the rig. */
@@ -613,15 +649,16 @@ export async function createViewer(
     carry(rig())
     for (const i of PART_IDS) for (const m of OWN[i]) m.visible = shown(i)
     for (const m of OWN.plate) m.visible = cockpit() && (shown('hbp') || shown('sgp') || shown('hgp')) // MOZA's plate carries them, the stand has its own
-    for (const i of ['sgp', 'hgp'] as const)
+    for (const i of ['hbp', 'hgp'] as const)
       for (const m of OWN[i])
         if (m.userData.n.startsWith('bolts_'))
-          m.visible = shown(i) && /_stand/.test(m.userData.n) !== cockpit() // four M6 in other threads on the stand than on MOZA's plate
+          m.visible = shown(i) && /_stand/.test(m.userData.n) !== cockpit() // four bolts in other threads on the stand than on MOZA's plate
     for (const m of named(/^bolts_r5_front/)) m.visible = shown('r5') && !on.has('ws') // the stand takes two bolts, not four
-    for (const m of named(/^seat_(slide|side_brackets)|^bolts_seat/)) m.visible &&= rig() !== 'cgt' // its own brackets hold the shell by the side holes
+    for (const m of named(/^seat_(slide|side)|^bolts_seat/)) m.visible &&= rig() !== 'cgt' // its own brackets hold the shell by the side holes
     for (const m of named(/^gtseat_(slide|side)|^bolts_gtseat/)) m.visible &&= rig() !== 'cgt'
-    for (const m of named(/^bolts_(rsp|csp3|cslp)_rear/)) m.visible &&= rig() !== 'ws' // the stand has no second row of slots 248 mm away
-    for (const m of named(/^bolts_lite/)) m.visible &&= rig() !== 'challenge' && rig() !== 'cslc' // which of their holes it takes is not known
+    // Bolts that meet no holes in the makers' plates are not drawn: which holes these sets take there is not known
+    for (const m of named(/^bolts_(base|lite)/)) m.visible &&= cockpit()
+    for (const m of named(/^bolts_(t3pa|lg|rsp|csp3|cslp)/)) m.visible &&= rig() !== 'challenge'
     scene.updateMatrixWorld()
   }
   const report = () =>
