@@ -1,5 +1,5 @@
 <script setup lang="ts">
-defineProps<{
+const props = defineProps<{
   name: string
   store: string
   price: string
@@ -10,6 +10,8 @@ defineProps<{
   ready: boolean
 }>()
 defineEmits<{ toggle: [] }>()
+
+const countClick = () => window.goatcounter?.count({ path: 'shop: ' + props.name, title: props.name, event: true })
 </script>
 
 <template>
@@ -52,6 +54,8 @@ defineEmits<{ toggle: [] }>()
       :href="store"
       target="_blank"
       rel="noopener"
+      @click="countClick"
+      @auxclick.middle="countClick"
       :aria-label="`${name}, ${price}, official store, opens in a new tab`"
       class="block px-2.5 py-[9px] text-[13px] text-soft underline underline-offset-3 -outline-offset-2 outline-ink hover:text-ink focus-visible:rounded-lg focus-visible:outline-3"
       >{{ price }}</a
