@@ -75,6 +75,8 @@ export async function createViewer(
     PROFILE = tone('#4b4e52', 0.45, 0.4)
   // By mesh name, first match wins: rubber and caps, bare steel, seat, the cockpit's plates. Then every other product is HOUSING and the cockpit's profiles are PROFILE
   const tones: [RegExp, T.Material][] = [
+    [/^sc3\w+_accent/, tone('#f07800', 0.5, 0)],
+    [/^g923_accent/, tone('#0a9fd8', 0.5, 0)],
     [/accent/, tone('#ffc800', 0.5, 0)],
     [/^(k400|rival3)_(body|touchpad)/, tone('#45474b', 0.62, 0)],
     [
@@ -350,9 +352,12 @@ export async function createViewer(
   const HOME: Partial<Record<ModelId, T.Object3D>> = {
     r9: MOUNTS.wheel,
     alpha: MOUNTS.wheel,
+    sc3pro: MOUNTS.wheel,
+    sc3sport: MOUNTS.wheel,
     r5,
     t300,
     g29,
+    g923: g29,
     es: rims,
     cs: rims,
     crp2: MOUNTS.pedals,
@@ -375,7 +380,7 @@ export async function createViewer(
   const on = new Set<PartId>()
   const EITHER: PartId[][] = [
     ['gt1', 'ws'],
-    ['r9', 'r5', 'alpha', 't300', 'g29'],
+    ['r9', 'r5', 'alpha', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923'],
     ['es', 'cs'],
     ['crp2', 'lite', 't3pa', 'lg'],
     ['sgp', 'hgp'],

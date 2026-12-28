@@ -29,7 +29,7 @@ export const CATALOG = {
   t300: { name: 'T300RS GT wheel', store: T300_SET },
   t3pa: { name: 'T3PA-GT pedals', store: T300_SET },
   g29: { name: 'G29 wheel', store: G29_SET },
-  lg: { name: 'G29 pedals', store: G29_SET },
+  lg: { name: 'G29 / G923 pedals', store: G29_SET },
   alpha: {
     name: 'Alpha wheelbase',
     store: 'https://simagic.com/pages/details-alpha',
@@ -60,6 +60,13 @@ export const CATALOG = {
     store: 'https://steelseries.com/gaming-mousepads/qck?color=black&mousepadSize=small',
   },
   pad: { name: 'TREQ Mouse Pad', store: TREQ + 'mouse-pad-478' },
+  sc3pro: { name: 'Simucube 3 Pro', store: 'https://simucube.com/products/simucube-3-pro' },
+  sc3sport: { name: 'Simucube 3 Sport', store: 'https://simucube.com/products/simucube-3-sport' },
+  // Same size as the G29, and the same pedals: lg
+  g923: {
+    name: 'G923 wheel',
+    store: 'https://www.logitechg.com/pl-pl/shop/p/g923-trueforce-sim-racing-wheel-refurb',
+  },
 } satisfies Record<string, { name: string; store: string }>
 
 export type PartId = keyof typeof CATALOG
@@ -67,7 +74,7 @@ export const PART_IDS = Object.keys(CATALOG) as PartId[]
 
 export const SHELVES: [title: string, parts: PartId[]][] = [
   ['Rig', ['gt1', 'ws']],
-  ['Wheelbase', ['r9', 'r5', 'alpha', 't300', 'g29']],
+  ['Wheelbase', ['r9', 'r5', 'alpha', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923']],
   ['Steering wheel', ['es', 'cs']],
   ['Pedals', ['crp2', 'lite', 'clutch', 't3pa', 'lg']],
   ['Shifter', ['sgp', 'hgp']],
