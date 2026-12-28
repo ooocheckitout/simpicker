@@ -326,6 +326,7 @@ export async function createViewer(
       await fetchAll(next)
       set(next)
       refit()
+      rest(0)
       report()
     })
   }
@@ -442,6 +443,7 @@ export async function createViewer(
     ctl.update()
     draw()
   }
+  await gl.compileAsync(scene, cam)
   size()
   report()
   const resize = new ResizeObserver(() => {
@@ -463,17 +465,17 @@ export async function createViewer(
     cancelAnimationFrame(turning)
     ctl.autoRotate = false
   }
-  function rest() {
+  function rest(ms: number) {
     hold()
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
     idle = window.setTimeout(() => {
       ctl.autoRotate = true
       turn(performance.now())
-    }, 5000)
+    }, ms)
   }
   ctl.addEventListener('start', hold)
-  ctl.addEventListener('end', rest)
-  rest()
+  ctl.addEventListener('end', () => rest(5000))
+  rest(0)
   async function usdz(): Promise<Blob> {
     const { USDZExporter } = await import('three/addons/exporters/USDZExporter.js')
     scene.updateMatrixWorld()

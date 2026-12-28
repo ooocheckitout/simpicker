@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { CATALOG, money, PART_IDS, STEP_NAMES, STEPS, total, type PartId, type Step } from '../catalog'
 import { against, sound } from '../fit'
 import { read, write } from '../link'
@@ -150,13 +150,26 @@ const cards = computed(() =>
     ),
 )
 
-const menu = ref<'' | 'brand' | 'total' | 'share'>('')
+const menu = ref<'' | 'brand' | 'total' | 'share' | 'ar'>('')
 const open = (name: typeof menu.value) => {
   menu.value = menu.value === name ? '' : name
 }
 const close = (e: Event) => {
   if (!(e.target as Element).closest('[data-menu]')) menu.value = ''
 }
+const qr = shallowRef<{ size: number; path: string }>()
+watch(
+  () => menu.value === 'ar' && on.value.length > 0 && location.origin + location.pathname + '#' + address(),
+  async (link) => {
+    if (!link) return
+    const { encode } = await import('uqr')
+    const { size, data } = encode(link, { border: 2 })
+    qr.value = {
+      size,
+      path: data.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ''))).join(''),
+    }
+  },
+)
 const copied = ref(false)
 async function share() {
   if (matchMedia('(pointer: coarse)').matches && navigator.share)
@@ -204,22 +217,33 @@ async function copyLink() {
           <rect x="2" y="2" width="156" height="156" rx="28" stroke-width="2.5" stroke-dasharray="8 8" />
           <path d="M80 48l28 16v32l-28 16-28-16V64zM52 64l28 16 28-16M80 80v32" stroke-width="4" />
         </svg>
-        <div v-if="viewer" class="absolute top-3 right-3 flex flex-col items-end gap-2">
+        <div v-if="viewer" data-menu class="absolute top-3 right-3 z-2 flex flex-col items-end gap-2">
           <button
-            v-if="hasAR && on.length"
             type="button"
             aria-label="View in my room"
             title="View in my room"
             :aria-busy="preparing"
-            :disabled="preparing"
-            class="grid size-11 cursor-pointer place-items-center rounded-2xl bg-white hover:bg-card disabled:cursor-wait aria-busy:animate-pulse"
-            @click="viewInRoom"
+            :aria-expanded="hasAR ? undefined : menu === 'ar'"
+            :disabled="preparing || !on.length"
+            class="grid size-11 cursor-pointer place-items-center rounded-2xl bg-white hover:bg-card disabled:cursor-not-allowed disabled:text-faint aria-busy:animate-pulse"
+            @click="hasAR ? viewInRoom() : open('ar')"
           >
             <IconLine
               class="size-6.5 stroke-2"
               d="M2 7V4a2 2 0 0 1 2-2h3M17 2h3a2 2 0 0 1 2 2v3M22 17v3a2 2 0 0 1-2 2h-3M7 22H4a2 2 0 0 1-2-2v-3M12 6.5l5 2.75v5.5l-5 2.75-5-2.75v-5.5zM7 9.25l5 2.75 5-2.75M12 12v5.5"
             />
           </button>
+          <div
+            v-if="menu === 'ar' && on.length && qr"
+            role="dialog"
+            aria-label="View in my room"
+            class="flex w-59 flex-col gap-2 rounded-2xl bg-white p-4 text-center shadow-menu"
+          >
+            <svg role="img" aria-label="QR code with the link to this rig" :viewBox="`0 0 ${qr.size} ${qr.size}`" shape-rendering="crispEdges">
+              <path :d="qr.path" />
+            </svg>
+            Scan with an iPhone to see it in your room
+          </div>
         </div>
         <p
           v-if="problem"
