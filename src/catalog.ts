@@ -107,7 +107,7 @@ if (new Set(PART_IDS.map((key) => CATALOG[key].id)).size < PART_IDS.length) thro
 export const SHELVES: [title: string, parts: PartId[]][] = [
   ['Rig', [...RIGS]],
   ['Wheelbase', ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923']],
-  ['Steering wheel', ['es', 'cs']],
+  ['Steering wheel', ['es', 'cs', 'rsw', 'csf1', 'p1v2', 'gtdx']],
   ['Pedals', ['crp2', 'lite', 'clutch', 't3pa', 'lg']],
   ['Shifter', ['sgp', 'hgp']],
   ['Handbrake', ['hbp']],
