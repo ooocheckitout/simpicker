@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
-import { MeshBVH } from 'three-mesh-bvh'
+import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh'
 import { MODEL_IDS, PART_IDS, STEPS, type CockpitId, type ModelId, type PartId } from './catalog'
 import { against, hostFor, sound, toggled } from './fit'
 
@@ -46,6 +46,8 @@ export async function createViewer(
   gl.toneMapping = T.NeutralToneMapping
   gl.shadowMap.enabled = true
   gl.shadowMap.type = T.PCFShadowMap
+  gl.shadowMap.autoUpdate = false // redrawn only when something moves or parts change
+  gl.shadowMap.needsUpdate = true
   const scene = new T.Scene()
   scene.background = new T.Color('#e9ebed')
   scene.environment = new T.PMREMGenerator(gl).fromScene(new RoomEnvironment(), 0.04).texture
@@ -55,7 +57,15 @@ export async function createViewer(
   ctl.enablePan = false
   ctl.minDistance = 0.6
   ctl.maxDistance = 16
-  const draw = () => gl.render(scene, cam)
+  const render = () => gl.render(scene, cam)
+  let frameAsked = 0
+  /** Renders once before the next paint, however often it is called until then. */
+  const draw = () => {
+    frameAsked ||= requestAnimationFrame(() => {
+      frameAsked = 0
+      render()
+    })
+  }
   ctl.addEventListener('change', draw)
   const tone = (color: string, roughness: number, metalness: number) =>
       new T.MeshStandardMaterial({
@@ -482,12 +492,12 @@ export async function createViewer(
     }
     scene.updateMatrixWorld()
   }
-  function install(i: ModelId, model: T.Group) {
-    scene.add(model)
+  /** Loads a model and gets its meshes ready. The lines are slow to find, so each model does this when it arrives, while the others still download. */
+  async function prepare(i: ModelId) {
+    const { scene: model } = await loader.loadAsync(modelUrl(i))
     model.updateMatrixWorld(true)
-    for (const m of (model.getObjectsByProperty('isMesh', true) as Mesh[]).flatMap((m) =>
-      i === 'gt1' ? split(m) : [m],
-    )) {
+    const own = (model.getObjectsByProperty('isMesh', true) as Mesh[]).flatMap((m) => (i === 'gt1' ? split(m) : [m]))
+    for (const m of own) {
       const n: string = (m.userData.n = m.name || m.parent!.name),
         soft = /^(gt|csl)?seat_(cover|shell|cushion|seams)/.test(n),
         g = m.geometry
@@ -496,8 +506,8 @@ export async function createViewer(
       m.castShadow = m.receiveShadow = true
       if (!/^(gt|csl)?seat_cushion/.test(n)) m.add(new T.LineSegments(new T.EdgesGeometry(g, soft ? 70 : 35), line))
       g.boundsTree ??= new MeshBVH(g)
+      m.raycast = acceleratedRaycast
       g.computeBoundingBox()
-      ;(homeOf(i, m) ?? scene).attach(m)
       const c = g.boundingBox!.getCenter(new T.Vector3()),
         z = g.boundingBox!.getSize(new T.Vector3()),
         w = m.getWorldScale(new T.Vector3()),
@@ -506,20 +516,22 @@ export async function createViewer(
         .makeTranslation(c)
         .scale(new T.Vector3().fromArray(f))
         .multiply(new T.Matrix4().makeTranslation(c.negate()))
-      OWN[i].push(m)
-      meshes.push(m)
     }
-    model.removeFromParent()
+    return own
   }
   /** Loads the models of these parts, and what they need on the rig. */
   async function need(parts: Iterable<PartId>) {
     const ids = new Set<ModelId>(parts)
     if (ids.has('hbp') || ids.has('sgp') || ids.has('hgp')) ids.add('plate')
     const missing = [...ids].filter((i) => !OWN[i].length),
-      models = await Promise.all(missing.map((i) => loader.loadAsync(modelUrl(i))))
+      models = await Promise.all(missing.map(prepare))
     if (!missing.length) return
     rest()
-    missing.forEach((i, at) => install(i, models[at]!.scene))
+    missing.forEach((i, at) => {
+      for (const m of models[at]!) (homeOf(i, m) ?? scene).attach(m)
+      OWN[i].push(...models[at]!)
+      meshes.push(...models[at]!)
+    })
     for (const p of Object.values(PARTS)) if (p !== boltR && p !== boltF) move(p, p.v)
     apply()
   }
@@ -692,6 +704,7 @@ export async function createViewer(
     meshes.filter((m) => holder(m) === holder(b) && m.userData.n.split('_')[0] === b.userData.n.split('_')[0]) // the product or profile a mesh belongs to
   const ray = new T.Raycaster(),
     el = gl.domElement
+  ray.firstHitOnly = true
   interface Grab {
     p: Part
     at: T.Vector3 // the grabbed point, in the part's own frame
@@ -824,14 +837,17 @@ export async function createViewer(
     cam.updateProjectionMatrix()
     ctl.update()
     draw()
-    gl.shadowMap.autoUpdate = false // redrawn only when something moves or parts change
   }
   size()
   report()
-  const resize = new ResizeObserver(size)
+  const resize = new ResizeObserver(() => {
+    size()
+    render() // at once: a new size clears the canvas, and this runs after the frame's own callbacks
+  })
   resize.observe(stage)
   function dispose() {
     resize.disconnect()
+    cancelAnimationFrame(frameAsked)
     ctl.dispose()
     gl.dispose()
   }
@@ -841,6 +857,6 @@ export async function createViewer(
     reset,
     dispose,
     /** For src/dev/pictures.ts and checks from the console. */
-    inside: { gl, scene, floor, cam, draw, meshes, OWN, PARTS, need, flat, d, x, y, move, range },
+    inside: { gl, scene, floor, cam, draw: render, meshes, OWN, PARTS, need, flat, d, x, y, move, range },
   }
 }

@@ -33,6 +33,7 @@ A model must:
 - be in metres with Y up, and stand where the part sits on the default GT1 Evo rig. `gt1.glb` shows that position
 - have a name for every mesh that starts with the part, such as `r9_body`. The name also picks the material: `r9_shaft` is steel, `r9_rubber` is black. See `tones` in `src/viewer.ts`
 - name its fasteners `bolts_`, such as `bolts_r9`
+- have no materials and no `extras`, such as notes of the CAD tool. The app does not read them
 
 Compress it before you commit it. 16 bits keep the positions exact enough for the contact tests:
 

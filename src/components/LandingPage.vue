@@ -36,7 +36,7 @@ const PRESETS: { name: string; picture: string; video: string; views: string; pa
         </a>
       </div>
       <div class="relative min-h-120 flex-[2_1_480px] max-[759px]:order-2 max-[759px]:min-h-0 max-[759px]:flex-[1_1_0]">
-        <img :src="picture('hero')" alt="Complete sim rig" class="absolute inset-0 size-full object-contain" />
+        <img :src="picture('hero')" alt="Complete sim rig" fetchpriority="high" class="absolute inset-0 size-full object-contain" />
       </div>
     </div>
     <section aria-labelledby="popular" class="bg-white px-16 pt-18 pb-20 max-[759px]:px-3.5 max-[759px]:pt-10 max-[759px]:pb-8">
