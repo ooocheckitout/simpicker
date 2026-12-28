@@ -262,15 +262,15 @@ async function copyLink() {
           type="button"
           :aria-current="s.name === step ? 'step' : undefined"
           :disabled="!!s.locked"
-          :title="s.locked ? 'Not with ' + s.locked : s.name"
-          class="flex min-h-19 flex-[1_0_auto] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 -outline-offset-3! disabled:cursor-not-allowed disabled:text-faint aria-[current]:bg-card max-[759px]:min-h-17 max-[759px]:w-28 max-[759px]:flex-none max-[759px]:gap-0.5"
+          :title="s.locked ? 'Not with ' + s.locked : names(s.picked).join(' + ') || s.name"
+          class="flex min-h-19 flex-[1_0_0] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl p-1 -outline-offset-3! disabled:cursor-not-allowed disabled:text-faint aria-[current]:bg-card max-[759px]:min-h-18 max-[759px]:w-28 max-[759px]:flex-none max-[759px]:gap-0.5"
           @click="go(s.name)"
         >
-          <img v-if="s.picked.length" :src="picture(s.picked[0]!)" alt="" class="h-11 w-18 object-contain max-[759px]:h-8" />
-          <span v-else class="flex h-11 items-center text-xl text-faint max-[759px]:h-8">{{ s.number }}</span>
+          <img v-if="s.picked.length" :src="picture(s.picked[0]!)" alt="" class="h-9 w-18 object-contain max-[759px]:h-8" />
+          <span v-else class="flex h-9 items-center text-xl text-faint max-[759px]:h-8">{{ s.number }}</span>
           <template v-if="s.picked.length">
             <span class="sr-only">{{ s.name }}:</span>
-            <span v-for="name in names(s.picked)" :key="name" class="text-xs/[1.2]">{{ name }}</span>
+            <span class="line-clamp-2 text-xs/[1.2]">{{ names(s.picked).join(' + ') }}</span>
           </template>
           <template v-else>{{ s.name }}</template>
         </button>
