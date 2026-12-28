@@ -1,6 +1,6 @@
 // Every part of the picker. Its key names its files: assets/models/<key>.glb and assets/pictures/<key>.webp
 // store = the maker's own product page, in its Euro version
-// price = the regular price there on PRICES_FROM, in euros, without discounts. It
+// price = the regular price there on 28 December 2026, in euros, without discounts. It
 // includes VAT: Dutch at Sim-Lab, German at Next Level Racing, Polish (23%) at Simucube. Shops may change it with the visitor's country
 // MOZA sells the R5, ES and SR-P Lite only together, as the R5 Bundle
 // Thrustmaster and Logitech sell each wheel only together with its pedals
@@ -9,7 +9,6 @@ const G29_SET = { store: 'https://www.logitechg.com/en-eu/shop/p/driving-force-r
 const R5_SET = { store: 'https://eu.mozaracing.com/products/r5-racing-bundle', price: 479 }
 const MOZA = 'https://eu.mozaracing.com/products/'
 const TREQ = 'https://www.treq-sim.com/shop/accessories-5/'
-export const PRICES_FROM = '28 December 2026'
 
 // id = the part's number in shared links. Never change one, and never give the id of a removed part to a new one.
 // Removed: 13
@@ -108,36 +107,17 @@ export const SHELVES: [title: string, parts: PartId[]][] = [
 ]
 
 /** What is on the rig at first. */
-export const START: PartId[] = [
-  'gt1',
-  'r9',
-  'crp2',
-  'clutch',
-  'hbp',
-  'sgp',
-  'seat',
-  'sim',
-  'k400',
-  'rival',
-  'qck',
-  'pad',
-]
+export const START: PartId[] = ['gt1', 'r9', 'cs', 'crp2', 'clutch', 'hbp', 'sgp', 'seat']
 
 /** Each part has its own model file. MOZA's mounting plate has one too, because it comes with any shifter or handbrake. */
 export type ModelId = PartId | 'plate'
 export const MODEL_IDS: ModelId[] = [...PART_IDS, 'plate']
 
-/** What to buy for these parts, one line per store page: parts sold only together are one purchase. */
-export function order(parts: PartId[]) {
-  const lines = new Map<string, { names: string[]; store: string; price: number }>()
-  for (const id of parts) {
-    // The G923 comes with the same pedals as the G29
-    const { store, price } = CATALOG[id === 'lg' && parts.includes('g923') ? 'g923' : id]
-    const line = lines.get(store)
-    if (line) line.names.push(CATALOG[id].name)
-    else lines.set(store, { names: [CATALOG[id].name], store, price })
-  }
-  return [...lines.values()]
+/** The price of these parts. Parts sold only together share a store page, and are paid for once. */
+export function total(parts: PartId[]) {
+  // The G923 comes with the same pedals as the G29
+  const sold = parts.map((id) => CATALOG[id === 'lg' && parts.includes('g923') ? 'g923' : id])
+  return [...new Map(sold.map((part) => [part.store, part.price])).values()].reduce((sum, price) => sum + price, 0)
 }
 
 const EUROS = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' })
