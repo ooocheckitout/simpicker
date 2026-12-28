@@ -11,7 +11,7 @@ const MOZA = 'https://eu.mozaracing.com/products/'
 const TREQ = 'https://www.treq-sim.com/shop/accessories-5/'
 
 // id = the part's number in shared links. Never change one, and never give the id of a removed part to a new one.
-// Removed: 13
+// Removed: 13, 21, 22, 23
 export const CATALOG = {
   gt1: {
     id: 0,
@@ -58,24 +58,6 @@ export const CATALOG = {
   },
   treq: { id: 19, name: 'TREQ tray', store: TREQ + 'keyboard-tray-98', price: 59.97 },
   adv: { id: 20, name: 'TREQ Advanced tray', store: TREQ + 'advanced-keyboard-tray-63', price: 100.64 },
-  k400: {
-    id: 21,
-    name: 'K400 Plus keyboard',
-    store: 'https://www.logitech.com/en-eu/shop/p/k400-plus-touchpad-keyboard',
-    price: 44.99,
-  },
-  rival: {
-    id: 22,
-    name: 'Rival 3 mouse',
-    store: 'https://steelseries.com/en-ie/gaming-mice/rival-3?connectivityType=wireless',
-    price: 59.99,
-  },
-  qck: {
-    id: 23,
-    name: 'QcK Small mat',
-    store: 'https://steelseries.com/en-ie/gaming-mousepads/qck?color=black&mousepadSize=small',
-    price: 9.99,
-  },
   // With the profile, as in the model
   pad: { id: 24, name: 'TREQ Mouse Pad', store: TREQ + 'mouse-pad-478', price: 45.74 },
   sc3pro: { id: 25, name: 'Simucube 3 Pro', store: 'https://simucube.com/products/simucube-3-pro', price: 1523.97 },
@@ -103,7 +85,6 @@ export const SHELVES: [title: string, parts: PartId[]][] = [
   ['Handbrake', ['hbp']],
   ['Seat', ['seat']],
   ['Accessories', ['sim', 'treq', 'adv', 'pad']],
-  ['Other', ['k400', 'rival', 'qck']],
 ]
 
 /** What is on the rig at first. */

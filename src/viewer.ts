@@ -78,9 +78,8 @@ export async function createViewer(
     [/^sc3\w+_accent/, tone('#f07800', 0.5, 0)],
     [/^g923_accent/, tone('#0a9fd8', 0.5, 0)],
     [/accent/, tone('#ffc800', 0.5, 0)],
-    [/^(k400|rival3)_(body|touchpad)/, tone('#45474b', 0.62, 0)],
     [
-      /^(k400|rival3|qck)|_cap|_covers|treqp_mat|grip|_pad|_heel|rubber|feet|slots|seams|belt|end_caps|corner_brackets/,
+      /_cap|_covers|treqp_mat|grip|_pad|_heel|rubber|feet|slots|seams|belt|end_caps|corner_brackets/,
       tone('#2c2d2f', 0.8, 0),
     ],
     [
@@ -324,30 +323,12 @@ export async function createViewer(
     along(lg, ws ? -15 : 0, -4.2, ws ? 3 : 0) // slots 160 and 90 mm behind the front edge of the stand's pedal plate
     along(rims, on.has('r9') ? -26.7 : ws ? 12.9 : 0, 9.1)
   }
-  // ---- Trays. load = shift of what lies on the tray, from the Sim-Lab tray
+  // ---- Trays
   const tilt = (name: string, pivot: T.Vector3, a: number, o: RegExp, parent = upr) =>
     gather(part(name, parent, 'turn', a, pivot), o)
-  const TRAYS = {
-    sim: { load: at(0, 0), top: tilt('sim', at(860, 618), 80, /^tray_j/) },
-    treq: { load: at(-20, -22), top: tilt('treq', at(860, 601), 60, /^treqk_j/) },
-    adv: {
-      load: at(-68, -293, 21),
-      top: tilt('adv2', at(466, 560), 0, /^treqa_j2/, tilt('adv1', at(812, 560), 0, /^treqa_j1/)),
-    },
-  }
-  const TRAY_IDS = Object.keys(TRAYS) as (keyof typeof TRAYS)[],
-    isTray = (i: PartId): i is keyof typeof TRAYS => i in TRAYS
-  const load = new T.Group()
-  const lay = (p: T.Vector3) => {
-    const g = new T.Group()
-    g.position.copy(p)
-    load.add(g)
-    return g
-  }
-  const kbAt = at(-167, 541, 561.55),
-    miceAt = at(-2, 115, 563),
-    kb = lay(kbAt),
-    mouse = lay(miceAt)
+  tilt('sim', at(860, 618), 80, /^tray_j/)
+  tilt('treq', at(860, 601), 60, /^treqk_j/)
+  tilt('adv2', at(466, 560), 0, /^treqa_j2/, tilt('adv1', at(812, 560), 0, /^treqa_j1/))
   // What each model hangs on. The stand is fixed to the scene
   const HOME: Partial<Record<ModelId, T.Object3D>> = {
     r9: MOUNTS.wheel,
@@ -370,9 +351,6 @@ export async function createViewer(
     plate: arm,
     seat,
     pad,
-    k400: kb,
-    rival: mouse,
-    qck: load,
   }
   // ---- Parts to add and remove
   const OWN = Object.fromEntries(MODEL_IDS.map((i) => [i, []])) as unknown as Record<ModelId, Mesh[]> // the meshes of each loaded model
@@ -383,20 +361,16 @@ export async function createViewer(
     ['es', 'cs'],
     ['crp2', 'lite', 't3pa', 'lg'],
     ['sgp', 'hgp'],
-    TRAY_IDS,
+    ['sim', 'treq', 'adv'],
   ] // one of each at most, and always a frame
-  let last: { tray: PartId; base: PartId } = { tray: 'sim', base: 'r9' }
+  let lastBase: PartId = 'r9'
   const cockpit = () => on.has('gt1'),
     base = () => on.has('r9') || on.has('r5'),
-    tray = () => (cockpit() ? TRAY_IDS.find((t) => on.has(t)) : undefined),
     // what a part needs before it has something to sit on. The accessories and the seat bolt to the aluminium profiles
     held_by: Partial<Record<PartId, () => unknown>> = {
       clutch: () => on.has('crp2'),
       es: base, // MOZA's quick release fits MOZA's bases
       cs: base,
-      k400: tray,
-      qck: tray,
-      rival: () => tray() || (cockpit() && on.has('pad')),
       seat: cockpit,
       sim: cockpit,
       treq: cockpit,
@@ -404,16 +378,14 @@ export async function createViewer(
       pad: cockpit,
     },
     shown = (i: PartId) => on.has(i) && (!held_by[i] || !!held_by[i]())
-  const GT1_ONLY = new Set<PartId>(['seat', 'sim', 'treq', 'adv', 'pad', 'k400', 'rival', 'qck']),
-    fits = (i: PartId) => cockpit() || !GT1_ONLY.has(i) // the last three lie on a tray or pad, which the stand cannot hold
+  const GT1_ONLY = new Set<PartId>(['seat', 'sim', 'treq', 'adv', 'pad']),
+    fits = (i: PartId) => cockpit() || !GT1_ONLY.has(i)
   const FRAMES = new Set<PartId>(['gt1', 'ws']),
-    RIMS = new Set<PartId>(['es', 'cs']),
-    ON_TRAY = new Set<PartId>(['k400', 'rival', 'qck'])
+    RIMS = new Set<PartId>(['es', 'cs'])
   function add(i: PartId) {
     for (const g of EITHER) if (g.includes(i)) for (const x of g) on.delete(x)
     on.add(i)
-    if (isTray(i)) last.tray = i
-    if (i === 'r9' || i === 'r5') last.base = i
+    if (i === 'r9' || i === 'r5') lastBase = i
   }
   // ---- Loading. A model arrives in the drawn position, so everything goes back there for a moment while its meshes find their groups
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
@@ -425,13 +397,6 @@ export async function createViewer(
       put(p, p.v0)
       if (p.axis === 'x') p.position.y = 0
     }
-    scene.add(load)
-    load.position.copy(at(860, 618))
-    load.rotation.y = 80 * k
-    load.add(mouse)
-    mouse.position.copy(miceAt)
-    kb.position.copy(kbAt)
-    kb.rotation.x = 0
     scene.updateMatrixWorld()
   }
   function install(i: ModelId, model: T.Group) {
@@ -441,7 +406,7 @@ export async function createViewer(
       i === 'gt1' ? split(m) : [m],
     )) {
       const n: string = (m.userData.n = m.name || m.parent!.name),
-        soft = /^(seat_(cover|shell|cushion|seams)|rival3_body)/.test(n),
+        soft = /^seat_(cover|shell|cushion|seams)/.test(n),
         g = m.geometry
       m.userData.key = m.userData.g === undefined ? n : n + ':' + m.userData.g
       m.material = m.userData.tone = tones.find((t) => t[0].test(n))?.[1] ?? (i === 'gt1' ? PROFILE : HOUSING)
@@ -504,8 +469,7 @@ export async function createViewer(
           [
             i,
             ...(i === 'clutch' && !on.has('crp2') ? ['crp2' as const] : []),
-            ...(RIMS.has(i) ? [last.base] : []),
-            ...(ON_TRAY.has(i) ? [last.tray] : []),
+            ...(RIMS.has(i) ? [lastBase] : []),
           ],
           [i],
         )
@@ -528,13 +492,13 @@ export async function createViewer(
   }
   function change(i: PartId) {
     const had = [...on],
-      had_last = { ...last },
+      hadBase = lastBase,
       was = meshes.filter((m) => m.visible),
       at0 = new Map(meshes.map((m) => [m, holder(m)]))
     if (shown(i)) on.delete(i)
     else {
       add(i)
-      if (!shown(i)) add(i === 'clutch' ? 'crp2' : i === 'es' || i === 'cs' ? last.base : last.tray)
+      if (!shown(i)) add(i === 'clutch' ? 'crp2' : lastBase)
     }
     const frame = on.has('ws') !== had.includes('ws')
     apply()
@@ -542,7 +506,7 @@ export async function createViewer(
     if (by) {
       on.clear()
       for (const x of had) on.add(x)
-      last = had_last
+      lastBase = hadBase
       apply()
     } // no room for it where things stand now
     else if (frame) refit()
@@ -562,23 +526,6 @@ export async function createViewer(
         if (m.userData.n.startsWith('bolts_'))
           m.visible = shown(i) && /_stand/.test(m.userData.n) !== cockpit() // four M6 in other threads on the stand than on MOZA's plate
     for (const m of named(/^bolts_r5_front/)) m.visible = shown('r5') && cockpit() // the stand takes two bolts, not four
-    const t = tray(),
-      mat = on.has('qck')
-    if (t) {
-      TRAYS[t].top.add(load)
-      load.position.copy(TRAYS[t].load)
-      load.rotation.y = 0
-    }
-    kb.rotation.x = mat ? 0 : Math.atan(2 / 246)
-    kb.position.y = kbAt.y - (mat ? 0 : 0.00055) // its right end lies on the mat
-    if (on.has('pad')) {
-      pad.add(mouse)
-      mouse.position.copy(at(715, -190, 565))
-    } else {
-      load.add(mouse)
-      mouse.position.copy(miceAt)
-      if (!mat) mouse.position.y -= 0.002
-    }
     scene.updateMatrixWorld()
   }
   const report = () =>
