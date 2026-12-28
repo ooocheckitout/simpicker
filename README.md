@@ -52,7 +52,7 @@ npx @gltf-transform/cli meshopt part.glb src/assets/models/part.glb --quantize-p
 ### Update a part
 
 1. Replace its file in `src/assets/models`.
-2. If it looks different, open `/pictures.html` on the dev server and save its picture into `src/assets/pictures`.
+2. If it looks different, replace its picture in `src/assets/pictures`.
 
 ### Add a part
 
@@ -60,6 +60,6 @@ npx @gltf-transform/cli meshopt part.glb src/assets/models/part.glb --quantize-p
 2. Add the part to `CATALOG`, with the next free `id` its brand and its regular store price, and to a step in `STEPS`, both in `src/catalog.ts`.
 3. In `src/viewer.ts`, add what it hangs on to `HOME`.
 4. If it plugs only into some wheelbases, such as a wheel or pedals without their own USB cable, add these to `BASES` in `src/fit.ts`. If some cockpits have no place for it, add it to `NOT` there.
-5. Save its picture from `/pictures.html` as `src/assets/pictures/<id>.webp`.
+5. Add its picture as `src/assets/pictures/<id>.webp`, 256 × 168 pixels with a transparent background.
 
-A cockpit goes in `FRAMES` in `src/viewer.ts` instead of step 3: where its plates are. What it does not hold goes in `NOT`. `docs/dimensions/rigs.md` has the dimensions of the frames and their seat holes.
+A cockpit goes in `FRAMES` in `src/viewer.ts` instead of step 3: where its plates are. What it does not hold goes in `NOT`.
