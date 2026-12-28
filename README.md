@@ -1,6 +1,6 @@
 # simpicker
 
-Sim racing rig configurator in 3D. Add wheelbases, wheels, pedals, shifters, a seat and trays to a Sim-Lab GT1 Evo, Playseat or Fanatec cockpit or a Next Level Racing Wheel Stand 2.0, and slide the parts of the GT1 Evo along their real slots.
+Sim racing rig configurator in 3D. Add wheelbases, wheels, pedals, shifters, a seat and trays to a Sim-Lab GT1 Evo, Playseat or Fanatec cockpit or a Next Level Racing Wheel Stand 2.0.
 
 ```sh
 npm install
@@ -9,7 +9,7 @@ npm run build
 ```
 
 - `src/catalog.ts`: the parts, their store links and prices, the total, and the steps of the builder
-- `src/viewer.ts`: the 3D scene, dragging and collisions
+- `src/viewer.ts`: the 3D scene
 - `src/fit.ts`: what goes with what. `node src/dev/fit.check.ts` checks it
 - `src/link.ts`: the parts as a link. `node src/dev/link.check.ts` checks it
 - `src/components/LandingPage.vue`: the start page with the popular rigs
@@ -43,7 +43,7 @@ A model must:
 - name its fasteners `bolts_`, such as `bolts_r9`
 - have no materials and no `extras`, such as notes of the CAD tool. The app does not read them
 
-Compress it before you commit it. 16 bits keep the positions exact enough for the contact tests:
+Compress it before you commit it. 16 bits keep the positions exact:
 
 ```sh
 npx @gltf-transform/cli meshopt part.glb src/assets/models/part.glb --quantize-position 16

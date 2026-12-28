@@ -191,7 +191,7 @@ async function copyLink() {
         <canvas
           ref="canvas"
           role="img"
-          aria-label="3D model of the rig. Drag to rotate, scroll or pinch to zoom. On a cockpit with profiles, click the seat, a profile or a keyboard tray to select it, then drag it to move it."
+          aria-label="3D model of the rig. Drag to rotate, scroll or pinch to zoom."
           class="absolute inset-0 cursor-grab touch-none active:cursor-grabbing"
         />
         <p v-if="!viewer" role="status" class="absolute inset-0 grid place-items-center p-8 text-center">
@@ -206,15 +206,6 @@ async function copyLink() {
             @click="viewInRoom"
           >
             <span aria-live="polite">{{ preparing ? 'Preparing…' : 'View in my room' }}</span>
-          </button>
-          <!-- parts slide only on the GT1 Evo -->
-          <button
-            v-if="on.includes('gt1')"
-            type="button"
-            class="h-11 cursor-pointer rounded-2xl bg-white px-4.5 hover:bg-card"
-            @click="viewer.reset()"
-          >
-            Reset
           </button>
         </div>
         <p
