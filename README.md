@@ -10,9 +10,16 @@ npm run build
 
 - `src/catalog.ts`: the parts, their store links and the shelves they are listed on
 - `src/viewer.ts`: the 3D scene, what fits with what, dragging and collisions
+- `src/preset.ts`: the parts as a link
 - `src/App.vue`, `src/components/PartCard.vue`: the page
 - `src/assets/models`: one GLB per part, loaded when the part is picked
 - `src/assets/pictures`: the card pictures
+
+## Share links
+
+The address always holds the parts on screen as one hexadecimal number, so a link shares them without a server. Each part is one bit: its `id` in `CATALOG`.
+
+Never change an `id`, and never give the `id` of a removed part to a new one. Then old links keep working, also when parts are added, moved, renamed or removed.
 
 ## Models
 
@@ -38,6 +45,6 @@ npx @gltf-transform/cli meshopt part.glb src/assets/models/part.glb --quantize-p
 ### Add a part
 
 1. Add `src/assets/models/<id>.glb`.
-2. Add the part to `CATALOG` and to a shelf in `src/catalog.ts`.
+2. Add the part to `CATALOG`, with the next free `id`, and to a shelf in `src/catalog.ts`.
 3. In `src/viewer.ts`, add what it hangs on to `HOME`, and what it replaces to `EITHER`.
 4. Save its picture from `/pictures.html` as `src/assets/pictures/<id>.webp`.

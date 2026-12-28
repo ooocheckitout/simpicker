@@ -479,30 +479,53 @@ export async function createViewer(
   }
   // Clicks wait for each other, because what a click does depends on the one before
   let queue: Promise<unknown> = Promise.resolve()
+  function inTurn(job: () => Promise<void>): Promise<void> {
+    const done = queue.then(job)
+    queue = done.catch(() => {})
+    return done
+  }
+  /** Loads the models of these parts, while the cards of the shown ones say so. */
+  async function fetchAll(parts: PartId[], show = parts) {
+    for (const i of show) if (!OWN[i].length) loading.add(i)
+    const slow = setTimeout(report, 100) // a loaded model needs no sign
+    try {
+      await need(parts)
+    } finally {
+      clearTimeout(slow)
+      loading.clear()
+      report()
+    }
+  }
   /** Adds the part or removes it. Fails when its model cannot be loaded, and then nothing changes. */
   function toggle(i: PartId): Promise<void> {
-    const done = queue.then(async () => {
+    return inTurn(async () => {
       if ((FRAMES.has(i) && on.has(i)) || !fits(i)) return
-      if (!shown(i)) {
-        loading.add(i)
-        const slow = setTimeout(report, 100) // a loaded model needs no sign
-        try {
-          await need([
+      if (!shown(i))
+        await fetchAll(
+          [
             i,
             ...(i === 'clutch' && !on.has('crp2') ? ['crp2' as const] : []),
             ...(RIMS.has(i) ? [last.base] : []),
             ...(ON_TRAY.has(i) ? [last.tray] : []),
-          ])
-        } finally {
-          clearTimeout(slow)
-          loading.delete(i)
-          report()
-        }
-      }
+          ],
+          [i],
+        )
       change(i)
     })
-    queue = done.catch(() => {})
-    return done
+  }
+  /** Swaps the whole rig for these parts, at their default places. Fails like toggle(). */
+  function open(parts: PartId[]): Promise<void> {
+    return inTurn(async () => {
+      await fetchAll(parts)
+      const ws = on.has('ws')
+      on.clear()
+      parts.forEach(add)
+      apply()
+      picked = null
+      reset()
+      if (on.has('ws') !== ws) refit()
+      report()
+    })
   }
   function change(i: PartId) {
     const had = [...on],
@@ -803,6 +826,7 @@ export async function createViewer(
   }
   return {
     toggle,
+    open,
     reset,
     dispose,
     /** For src/dev/pictures.ts and checks from the console. */
