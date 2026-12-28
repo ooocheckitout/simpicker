@@ -11,59 +11,60 @@ const MOZA = 'https://eu.mozaracing.com/products/'
 const FANATEC = 'https://www.fanatec.com/eu/en/p/'
 const TREQ = 'https://www.treq-sim.com/shop/accessories-5/'
 
+// name = the maker and the exact product name, as shown everywhere. brand = the maker alone, for the filter
 // id = the part's number in shared links. Never change one, and never give the id of a removed part to a new one.
 // Removed: 13, 21, 22, 23
 export const CATALOG = {
   gt1: {
     id: 0,
     brand: 'Sim-Lab',
-    name: 'GT1 Evo cockpit',
+    name: 'Sim-Lab GT1 Evo',
     store: 'https://sim-lab.eu/en-nl/products/gt1-evo-sim-racing-cockpit',
     price: 379,
   },
   ws: {
     id: 1,
     brand: 'Next Level Racing',
-    name: 'Wheel Stand 2.0',
+    name: 'Next Level Racing Wheel Stand 2.0',
     store: 'https://nextlevelracing.com/en-de/products/racing-wheel-stand-2-0/',
     price: 229,
   },
-  r5: { id: 2, brand: 'MOZA', name: 'R5 wheelbase', ...R5_SET },
-  es: { id: 3, brand: 'MOZA', name: 'ES wheel', ...R5_SET },
-  cs: { id: 4, brand: 'MOZA', name: 'CS V2P wheel', store: MOZA + 'cs-v2p-wheel', price: 279 },
-  lite: { id: 5, brand: 'MOZA', name: 'SR-P Lite pedals', ...R5_SET },
-  r9: { id: 6, brand: 'MOZA', name: 'R9 wheelbase', store: MOZA + 'r9-wheelbase', price: 399 },
+  r5: { id: 2, brand: 'MOZA', name: 'MOZA R5', ...R5_SET },
+  es: { id: 3, brand: 'MOZA', name: 'MOZA ES Steering Wheel', ...R5_SET },
+  cs: { id: 4, brand: 'MOZA', name: 'MOZA CS V2P Steering Wheel', store: MOZA + 'cs-v2p-wheel', price: 279 },
+  lite: { id: 5, brand: 'MOZA', name: 'MOZA SR-P Lite Pedals', ...R5_SET },
+  r9: { id: 6, brand: 'MOZA', name: 'MOZA R9', store: MOZA + 'r9-wheelbase', price: 399 },
   crp2: {
     id: 7,
     brand: 'MOZA',
-    name: 'CRP2 pedals',
+    name: 'MOZA CRP2 Load Cell Pedals',
     store: MOZA + 'crp2-pedals',
     price: 449,
   },
-  clutch: { id: 8, brand: 'MOZA', name: 'Clutch pedal', store: MOZA + 'crp2-clutch', price: 109 },
-  t300: { id: 9, brand: 'Thrustmaster', name: 'T300RS GT', ...T300_SET },
-  t3pa: { id: 10, brand: 'Thrustmaster', name: 'T3PA-GT pedals', ...T300_SET },
-  g29: { id: 11, brand: 'Logitech', name: 'G29', ...G29_SET },
-  lg: { id: 12, brand: 'Logitech', name: 'G29 / G923 pedals', ...G29_SET },
-  hbp: { id: 14, brand: 'MOZA', name: 'HBP handbrake', store: MOZA + 'hbp-handbrake', price: 109 },
-  sgp: { id: 15, brand: 'MOZA', name: 'SGP shifter', store: MOZA + 'sgp-shifter', price: 139 },
-  hgp: { id: 16, brand: 'MOZA', name: 'HGP shifter', store: MOZA + 'hgp-shifter', price: 159 },
+  clutch: { id: 8, brand: 'MOZA', name: 'MOZA CRP2 Load Cell Clutch Pedal', store: MOZA + 'crp2-clutch', price: 109 },
+  t300: { id: 9, brand: 'Thrustmaster', name: 'Thrustmaster T300RS GT Edition', ...T300_SET },
+  t3pa: { id: 10, brand: 'Thrustmaster', name: 'Thrustmaster T3PA-GT Pedals', ...T300_SET },
+  g29: { id: 11, brand: 'Logitech', name: 'Logitech G29 Driving Force', ...G29_SET },
+  lg: { id: 12, brand: 'Logitech', name: 'Logitech G29 / G923 Pedals', ...G29_SET },
+  hbp: { id: 14, brand: 'MOZA', name: 'MOZA HBP High-Precision Handbrake', store: MOZA + 'hbp-handbrake', price: 109 },
+  sgp: { id: 15, brand: 'MOZA', name: 'MOZA SGP Sequential Shifter', store: MOZA + 'sgp-shifter', price: 139 },
+  hgp: { id: 16, brand: 'MOZA', name: 'MOZA HGP Shifter', store: MOZA + 'hgp-shifter', price: 159 },
   seat: {
     id: 17,
     brand: 'SLIDE',
-    name: 'SLIDE R1 seat',
+    name: 'SLIDE R1',
     store: 'https://slide.com.pl/product-eng-21986-Racing-seat-Slide-R1-material-black-L.html',
     price: 247.81,
   },
   sim: {
     id: 18,
     brand: 'Sim-Lab',
-    name: 'Sim-Lab tray',
+    name: 'Sim-Lab Keyboard Tray',
     store: 'https://sim-lab.eu/en-nl/products/keyboard-tray-sim-racing-accessories',
     price: 69,
   },
-  treq: { id: 19, brand: 'TREQ', name: 'TREQ tray', store: TREQ + 'keyboard-tray-98', price: 59.97 },
-  adv: { id: 20, brand: 'TREQ', name: 'TREQ Advanced tray', store: TREQ + 'advanced-keyboard-tray-63', price: 100.64 },
+  treq: { id: 19, brand: 'TREQ', name: 'TREQ Keyboard Tray', store: TREQ + 'keyboard-tray-98', price: 59.97 },
+  adv: { id: 20, brand: 'TREQ', name: 'TREQ Advanced Keyboard Tray', store: TREQ + 'advanced-keyboard-tray-63', price: 100.64 },
   // With the profile, as in the model
   pad: { id: 24, brand: 'TREQ', name: 'TREQ Mouse Pad', store: TREQ + 'mouse-pad-478', price: 45.74 },
   sc3pro: { id: 25, brand: 'Simucube', name: 'Simucube 3 Pro', store: 'https://simucube.com/products/simucube-3-pro', price: 1523.97 },
@@ -72,7 +73,7 @@ export const CATALOG = {
   g923: {
     id: 27,
     brand: 'Logitech',
-    name: 'G923',
+    name: 'Logitech G923',
     store: 'https://www.logitechg.com/en-eu/shop/p/g923-trueforce-sim-racing-wheel',
     price: 379.99,
   },
@@ -94,14 +95,14 @@ export const CATALOG = {
   cgt: {
     id: 30,
     brand: 'Fanatec',
-    name: 'ClubSport GT Cockpit',
+    name: 'Fanatec ClubSport GT Cockpit',
     store: FANATEC + 'cockpits/cs_gt_c_blk/clubsport-gt-cockpit-black',
     price: 914.95,
   },
   cslc: {
     id: 31,
     brand: 'Fanatec',
-    name: 'CSL Cockpit V1.5',
+    name: 'Fanatec CSL Cockpit V1.5',
     store: FANATEC + 'cockpits/crd-9010009-ww/csl-cockpit-v1-5',
     price: 249.95,
   },
@@ -109,38 +110,38 @@ export const CATALOG = {
   rs50: {
     id: 32,
     brand: 'Logitech',
-    name: 'RS50 wheelbase',
+    name: 'Logitech G RS50 Base',
     store: 'https://www.logitechg.com/en-eu/shop/p/rs50-system',
     price: 649.99,
   },
   csdd: {
     id: 33,
     brand: 'Fanatec',
-    name: 'ClubSport DD+',
+    name: 'Fanatec ClubSport DD+',
     store: FANATEC + 'wheel-bases/cs_dd+_eu/clubsport-dd-plus-eu',
     price: 799.95,
   },
   csldd: {
     id: 34,
     brand: 'Fanatec',
-    name: 'CSL DD (5 Nm)',
+    name: 'Fanatec CSL DD (5 Nm)',
     store: FANATEC + 'wheel-bases/csl_dd_qr2l_90_eu/csl-dd-qr2l-5-nm-eu',
     price: 329.95,
   },
   // The RS Wheel Hub with the RS Round Wheel, as sold in the RS50 System
-  rsw: { id: 35, brand: 'Logitech', name: 'RS Round Wheel', store: 'https://www.logitechg.com/en-eu/shop/p/rs50-system', price: 649.99 },
+  rsw: { id: 35, brand: 'Logitech', name: 'Logitech G RS Round Wheel', store: 'https://www.logitechg.com/en-eu/shop/p/rs50-system', price: 649.99 },
   // Sold only with the ClubSport DD+, as the ClubSport Racing Wheel F1
   csf1: {
     id: 36,
     brand: 'Fanatec',
-    name: 'ClubSport F1 wheel',
+    name: 'Fanatec ClubSport Steering Wheel F1',
     store: FANATEC + 'racing-wheels/cs_rw_f1_eu/clubsport-racing-wheel-f1-eu',
     price: 1149.95,
   },
   p1v2: {
     id: 37,
     brand: 'Fanatec',
-    name: 'CSL P1 V2 wheel',
+    name: 'Fanatec CSL Steering Wheel P1 V2',
     store: FANATEC + 'steering-wheels/csl_sw_p1_v2r_qr2l/csl-steering-wheel-p1-v2-qr2-lite',
     price: 139.95,
   },
@@ -148,24 +149,24 @@ export const CATALOG = {
   gtdx: {
     id: 38,
     brand: 'Fanatec',
-    name: 'GT Extreme wheel',
+    name: 'Fanatec Gran Turismo DD Extreme Steering Wheel',
     store: FANATEC + 'sim-racing-bundles/gt_dd_ext_eu/gran-turismo-dd-extreme-eu',
     price: 1099.95,
   },
-  rsp: { id: 39, brand: 'Logitech', name: 'RS Pedals', store: 'https://www.logitechg.com/en-eu/shop/p/rs-pedals', price: 149.99 },
-  csp3: { id: 40, brand: 'Fanatec', name: 'ClubSport Pedals V3', store: FANATEC + 'pedals/csp_v3/clubsport-pedals-v3', price: 329.95 },
-  cslp: { id: 41, brand: 'Fanatec', name: 'CSL Pedals', store: FANATEC + 'pedals/csl_p/csl-pedals', price: 99.95 },
+  rsp: { id: 39, brand: 'Logitech', name: 'Logitech G RS Pedals', store: 'https://www.logitechg.com/en-eu/shop/p/rs-pedals', price: 149.99 },
+  csp3: { id: 40, brand: 'Fanatec', name: 'Fanatec ClubSport Pedals V3', store: FANATEC + 'pedals/csp_v3/clubsport-pedals-v3', price: 329.95 },
+  cslp: { id: 41, brand: 'Fanatec', name: 'Fanatec CSL Pedals', store: FANATEC + 'pedals/csl_p/csl-pedals', price: 99.95 },
   gtseat: {
     id: 42,
     brand: 'Fanatec',
-    name: 'GT Cockpit Seat',
+    name: 'Fanatec GT Cockpit Seat',
     store: FANATEC + 'cockpits/crd-9010003-ww/gt-cockpit-seat-black',
     price: 339.95,
   },
   cslseat: {
     id: 43,
     brand: 'Fanatec',
-    name: 'CSL Cockpit Seat',
+    name: 'Fanatec CSL Cockpit Seat',
     store: FANATEC + 'cockpits/csl_c_seat/csl-cockpit-seat',
     price: 129.95,
   },
@@ -174,6 +175,7 @@ export const CATALOG = {
 type Part = { id: number; brand: string; name: string; store: string; price: number }
 export type PartId = keyof typeof CATALOG
 export const PART_IDS = Object.keys(CATALOG) as PartId[]
+for (const { brand, name } of Object.values(CATALOG)) if (!name.startsWith(brand)) throw new Error(`${name} does not start with its maker, ${brand}`)
 if (new Set(PART_IDS.map((key) => CATALOG[key].id)).size < PART_IDS.length) throw new Error('Two parts have the same id')
 
 /** The steps of the builder, in their order. A rig has one part of each at most, but the clutch goes next to its pedals. */

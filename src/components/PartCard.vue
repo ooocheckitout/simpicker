@@ -14,13 +14,14 @@ defineEmits<{ toggle: [] }>()
 </script>
 
 <template>
-  <div>
+  <!-- The cards of a row are as tall as the longest name in it -->
+  <div class="row-span-2 grid grid-rows-subgrid gap-y-0">
     <button
       type="button"
       :aria-pressed="on"
       :aria-busy="loading"
       :disabled="!!against.length || !ready"
-      class="relative flex h-31 w-full cursor-pointer flex-col justify-end rounded-2xl px-2.5 pb-2.5 text-left outline-offset-2 outline-ink focus-visible:outline-3 disabled:cursor-not-allowed aria-pressed:bg-accent aria-busy:animate-pulse"
+      class="relative flex min-h-31 w-full cursor-pointer flex-col justify-end rounded-2xl px-2.5 pt-20 pb-2.5 text-left outline-offset-2 outline-ink focus-visible:outline-3 disabled:cursor-not-allowed aria-pressed:bg-accent aria-busy:animate-pulse"
       :class="against.length ? 'bg-[#f8f8f9] text-faint' : 'bg-card'"
       @click="$emit('toggle')"
     >

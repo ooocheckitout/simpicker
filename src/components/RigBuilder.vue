@@ -89,19 +89,19 @@ const step = ref<Step>('Wheelbase')
 const steps = computed(() =>
   STEP_NAMES.map((name, i) => {
     const ids: readonly PartId[] = STEPS[name],
-      picked = ids.find((id) => on.value.includes(id)),
+      picked = ids.filter((id) => on.value.includes(id)),
       blocks = ids.map((id) => against(id, on.value))
     return {
       name,
       number: i + 1,
       picked,
       // Nothing here fits
-      locked: !picked && blocks.every((by) => by.length) ? names([...new Set(blocks.flat())]).join(', ') : '',
+      locked: !picked.length && blocks.every((by) => by.length) ? names([...new Set(blocks.flat())]).join(', ') : '',
     }
   }),
 )
 const next = computed(() => steps.value.slice(STEP_NAMES.indexOf(step.value) + 1).find((s) => !s.locked)?.name)
-const building = computed(() => !!next.value && steps.value.some((s) => !s.picked && !s.locked))
+const building = computed(() => !!next.value && steps.value.some((s) => !s.picked.length && !s.locked))
 const nav = useTemplateRef('nav'),
   shelf = useTemplateRef('shelf')
 async function go(to: Step) {
@@ -120,7 +120,7 @@ const allBrands = computed(() => [...new Set(STEPS[step.value].map((id) => CATAL
 const cards = computed(() =>
   STEPS[step.value]
     .filter((id) => !brands.value.length || brands.value.includes(CATALOG[id].brand))
-    .filter((id) => `${CATALOG[id].brand} ${CATALOG[id].name}`.toLowerCase().includes(query.value.trim().toLowerCase()))
+    .filter((id) => CATALOG[id].name.toLowerCase().includes(query.value.trim().toLowerCase()))
     .map((id: PartId) => ({ id, against: names(against(id, on.value)) }))
     .sort((a, b) => +!!a.against.length - +!!b.against.length),
 )
@@ -197,13 +197,17 @@ async function copyLink() {
           type="button"
           :aria-current="s.name === step ? 'step' : undefined"
           :disabled="!!s.locked"
-          :title="s.locked ? 'Not with ' + s.locked : undefined"
-          class="flex min-h-19 flex-[1_1_0] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 -outline-offset-3! disabled:cursor-not-allowed disabled:text-faint aria-[current]:bg-card max-[759px]:h-17 max-[759px]:min-h-0 max-[759px]:w-21 max-[759px]:flex-none max-[759px]:gap-0.5"
+          :title="s.locked ? 'Not with ' + s.locked : s.name"
+          class="flex min-h-19 flex-[1_0_auto] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-1 py-1.5 -outline-offset-3! disabled:cursor-not-allowed disabled:text-faint aria-[current]:bg-card max-[759px]:min-h-17 max-[759px]:w-28 max-[759px]:flex-none max-[759px]:gap-0.5"
           @click="go(s.name)"
         >
-          <img v-if="s.picked" :src="picture(s.picked)" alt="" class="h-11 w-18 object-contain max-[759px]:h-8" />
+          <img v-if="s.picked.length" :src="picture(s.picked[0]!)" alt="" class="h-11 w-18 object-contain max-[759px]:h-8" />
           <span v-else class="flex h-11 items-center text-xl text-faint max-[759px]:h-8">{{ s.number }}</span>
-          {{ s.name }}
+          <template v-if="s.picked.length">
+            <span class="sr-only">{{ s.name }}:</span>
+            <span v-for="name in names(s.picked)" :key="name" class="text-xs/[1.2]">{{ name }}</span>
+          </template>
+          <template v-else>{{ s.name }}</template>
         </button>
       </nav>
       <section :aria-label="step" class="flex min-h-0 min-w-0 flex-[0_0_440px] flex-col max-[759px]:flex-[1_1_0]">
@@ -244,7 +248,7 @@ async function copyLink() {
         </div>
         <div
           ref="shelf"
-          class="grid min-h-0 flex-[1_1_0] grid-cols-3 content-start gap-x-2.5 gap-y-0.5 overflow-y-auto px-6 pt-1 pb-4 [scrollbar-color:#c6cacf_transparent] [scrollbar-width:thin] max-[759px]:px-3.5 max-[759px]:pt-0.5 max-[759px]:pb-3"
+          class="grid min-h-0 flex-[1_1_0] auto-rows-max grid-cols-3 content-start gap-x-2.5 gap-y-0.5 overflow-y-auto px-6 pt-1 pb-4 [scrollbar-color:#c6cacf_transparent] [scrollbar-width:thin] max-[759px]:px-3.5 max-[759px]:pt-0.5 max-[759px]:pb-3"
         >
           <PartCard
             v-for="c in cards"
