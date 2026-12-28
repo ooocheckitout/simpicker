@@ -5,7 +5,6 @@ defineProps<{
   price: string
   picture: string
   on: boolean
-  /** Names of the parts on the rig it does not go with. */
   against: string[]
   loading: boolean
   ready: boolean
@@ -14,7 +13,6 @@ defineEmits<{ toggle: [] }>()
 </script>
 
 <template>
-  <!-- The cards of a row are as tall as the longest name in it -->
   <div class="row-span-2 grid grid-rows-subgrid gap-y-0">
     <button
       type="button"

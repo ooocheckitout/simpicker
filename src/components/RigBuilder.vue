@@ -4,7 +4,6 @@ import { CATALOG, money, PART_IDS, STEP_NAMES, STEPS, total, type PartId, type S
 import { against, sound } from '../fit'
 import { read, write } from '../link'
 import type { Viewer } from '../viewer'
-import ghost from '../assets/rigs/hero.webp'
 import IconLine from './IconLine.vue'
 import PartCard from './PartCard.vue'
 import SiteHeader from './SiteHeader.vue'
@@ -22,7 +21,6 @@ const viewer = shallowRef<Viewer>()
 const problem = ref('')
 const failed = ref(false)
 const BROKEN = 'This link is broken. Ask for a new one.'
-// The parts in the link show at once, and can be changed as soon as their models are here
 const first = location.hash.slice(1),
   shared = read(first)
 if (!shared) problem.value = BROKEN
@@ -30,7 +28,6 @@ const on = shallowRef<PartId[]>(sound(shared ?? []))
 const loading = shallowRef<PartId[]>([])
 let gone = false
 
-// ---- The address always holds the parts on screen
 const address = () => write(PART_IDS.filter((id) => on.value.includes(id)))
 const sync = () => history.replaceState(null, '', '#' + address())
 async function follow() {
@@ -61,7 +58,7 @@ onMounted(async () => {
     })
     if (gone) return made.dispose()
     viewer.value = made
-    if (import.meta.env.DEV) Object.assign(window, { view: made }) // for checks from the console
+    if (import.meta.env.DEV) Object.assign(window, { view: made })
     if (location.hash.slice(1) !== first) await follow()
     else if (!problem.value) sync()
   } catch (e) {
@@ -85,7 +82,6 @@ onBeforeUnmount(() => {
   viewer.value?.dispose()
 })
 
-// ---- AR. Safari on an iPhone or iPad opens a link with rel="ar" in AR Quick Look
 const hasAR = document.createElement('a').relList.supports('ar')
 const preparing = ref(false)
 async function viewInRoom() {
@@ -97,14 +93,14 @@ async function viewInRoom() {
     if (gone) return URL.revokeObjectURL(url)
     const link = document.createElement('a')
     link.rel = 'ar'
-    link.href = url + '#allowsContentScaling=0' // always its real size
+    link.href = url + '#allowsContentScaling=0'
     link.download = 'simpicker-rig.usdz'
-    link.append(document.createElement('img')) // Safari wants exactly one image in the link
+    link.append(document.createElement('img'))
     link.hidden = true
     document.body.append(link)
     link.click()
     link.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 60_000) // Quick Look reads the file after the click
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
   } catch (e) {
     problem.value = 'The rig could not be prepared for AR. Try again.'
     console.error(e)
@@ -113,7 +109,6 @@ async function viewInRoom() {
   }
 }
 
-// ---- Steps
 const step = ref<Step>('Wheelbase')
 const steps = computed(() =>
   STEP_NAMES.map((name, i) => {
@@ -124,7 +119,6 @@ const steps = computed(() =>
       name,
       number: i + 1,
       picked,
-      // Nothing here fits
       locked: !picked.length && blocks.every((by) => by.length) ? names([...new Set(blocks.flat())]).join(', ') : '',
     }
   }),
@@ -142,7 +136,6 @@ async function go(to: Step) {
   shelf.value?.scrollTo(0, 0)
 }
 
-// ---- The shelf
 const query = ref('')
 const brands = ref<string[]>([])
 const allBrands = computed(() => [...new Set(STEPS[step.value].map((id) => CATALOG[id].brand))].sort())
@@ -157,7 +150,6 @@ const cards = computed(() =>
     ),
 )
 
-// ---- Menus. One is open at a time, and a click elsewhere or Escape closes it
 const menu = ref<'' | 'brand' | 'total' | 'share'>('')
 const open = (name: typeof menu.value) => {
   menu.value = menu.value === name ? '' : name
@@ -166,13 +158,12 @@ const close = (e: Event) => {
   if (!(e.target as Element).closest('[data-menu]')) menu.value = ''
 }
 const copied = ref(false)
-/** A phone has its own share sheet. Elsewhere the panel has a button to copy the link. */
 async function share() {
   if (matchMedia('(pointer: coarse)').matches && navigator.share)
     try {
       return await navigator.share({ title: 'My sim racing rig', url: location.href })
     } catch (e) {
-      if ((e as Error).name === 'AbortError') return // the user closed the sheet
+      if ((e as Error).name === 'AbortError') return
     }
   copied.value = false
   open('share')
@@ -201,13 +192,18 @@ async function copyLink() {
         <p v-if="!viewer" role="status" class="absolute inset-0 grid place-items-center p-8 text-center">
           {{ failed ? 'The 3D model could not be loaded. Reload the page to try again.' : 'Loading the 3D model…' }}
         </p>
-        <!-- nothing picked yet: the ghost of a rig -->
-        <img
+        <svg
           v-if="viewer && !on.length"
-          :src="ghost"
-          alt=""
-          class="pointer-events-none absolute inset-0 size-full object-contain p-8 opacity-15 grayscale max-[759px]:p-4"
-        />
+          aria-hidden="true"
+          viewBox="0 0 160 160"
+          fill="none"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="pointer-events-none absolute inset-0 m-auto size-50 stroke-[#a9aeb5] max-[759px]:size-32"
+        >
+          <rect x="2" y="2" width="156" height="156" rx="28" stroke-width="2.5" stroke-dasharray="8 8" />
+          <path d="M80 48l28 16v32l-28 16-28-16V64zM52 64l28 16 28-16M80 80v32" stroke-width="4" />
+        </svg>
         <div v-if="viewer" class="absolute top-3 right-3 flex flex-col items-end gap-2">
           <button
             v-if="hasAR && on.length"
@@ -219,7 +215,6 @@ async function copyLink() {
             class="grid size-11 cursor-pointer place-items-center rounded-2xl bg-white hover:bg-card disabled:cursor-wait aria-busy:animate-pulse"
             @click="viewInRoom"
           >
-            <!-- a cube in the corners of a camera frame -->
             <IconLine
               class="size-6.5 stroke-2"
               d="M2 7V4a2 2 0 0 1 2-2h3M17 2h3a2 2 0 0 1 2 2v3M22 17v3a2 2 0 0 1-2 2h-3M7 22H4a2 2 0 0 1-2-2v-3M12 6.5l5 2.75v5.5l-5 2.75-5-2.75v-5.5zM7 9.25l5 2.75 5-2.75M12 12v5.5"

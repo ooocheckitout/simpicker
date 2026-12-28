@@ -1,4 +1,3 @@
-// Draws the card pictures as download links. Open /pictures.html on the dev server, save them into src/assets/pictures
 import * as T from 'three'
 import { PART_IDS } from '../catalog'
 import { createViewer } from '../viewer'
@@ -23,7 +22,6 @@ const { inside } = await createViewer(canvas, [], () => {})
 const { gl, scene, floor, meshes, OWN, need, flat, d, x, y } = inside
 await need(PART_IDS)
 
-// Each part alone, seen from the start direction
 const W = 256,
   H = 168,
   eye = new T.OrthographicCamera(),

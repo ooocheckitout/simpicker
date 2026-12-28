@@ -1,9 +1,3 @@
-// Every part of the picker. Its key names its files: assets/models/<key>.glb and assets/pictures/<key>.webp
-// store = the maker's own product page, in its Euro version
-// price = the regular price there on 28 December 2026, in euros, without discounts. It
-// includes VAT: Dutch at Sim-Lab, German at Next Level Racing, Polish (23%) at Simucube. Shops may change it with the visitor's country
-// MOZA sells the R5, ES and SR-P Lite only together, as the R5 Bundle
-// Thrustmaster and Logitech sell each wheel only together with its pedals, and the RS50 here is the set with its wheel
 const T300_SET = { store: 'https://shop.thrustmaster.com/en_eu/t300-rs-gt-edition.html', price: 399.99 }
 const G29_SET = { store: 'https://www.logitechg.com/en-eu/shop/p/driving-force-racing-wheel', price: 349.99 }
 const R5_SET = { store: 'https://eu.mozaracing.com/products/r5-racing-bundle', price: 479 }
@@ -11,9 +5,6 @@ const MOZA = 'https://eu.mozaracing.com/products/'
 const FANATEC = 'https://www.fanatec.com/eu/en/p/'
 const TREQ = 'https://www.treq-sim.com/shop/accessories-5/'
 
-// name = the maker and the exact product name, as shown everywhere. brand = the maker alone, for the filter
-// id = the part's number in shared links. Never change one, and never give the id of a removed part to a new one.
-// Removed: 13, 21, 22, 23
 export const CATALOG = {
   gt1: {
     id: 0,
@@ -65,11 +56,9 @@ export const CATALOG = {
   },
   treq: { id: 19, brand: 'TREQ', name: 'TREQ Keyboard Tray', store: TREQ + 'keyboard-tray-98', price: 59.97 },
   adv: { id: 20, brand: 'TREQ', name: 'TREQ Advanced Keyboard Tray', store: TREQ + 'advanced-keyboard-tray-63', price: 100.64 },
-  // With the profile, as in the model
   pad: { id: 24, brand: 'TREQ', name: 'TREQ Mouse Pad', store: TREQ + 'mouse-pad-478', price: 45.74 },
   sc3pro: { id: 25, brand: 'Simucube', name: 'Simucube 3 Pro', store: 'https://simucube.com/products/simucube-3-pro', price: 1523.97 },
   sc3sport: { id: 26, brand: 'Simucube', name: 'Simucube 3 Sport', store: 'https://simucube.com/products/simucube-3-sport', price: 1277.97 },
-  // Same size as the G29, and the same pedals: lg
   g923: {
     id: 27,
     brand: 'Logitech',
@@ -91,7 +80,6 @@ export const CATALOG = {
     store: 'https://www.logitechg.com/en-eu/shop/p/playseat-challenge-x-sim-racing-seat',
     price: 299.99,
   },
-  // Without a seat
   cgt: {
     id: 30,
     brand: 'Fanatec',
@@ -106,7 +94,6 @@ export const CATALOG = {
     store: FANATEC + 'cockpits/crd-9010009-ww/csl-cockpit-v1-5',
     price: 249.95,
   },
-  // Sold in the store as a set with its wheel: rsw has the same page and price
   rs50: {
     id: 32,
     brand: 'Logitech',
@@ -128,9 +115,7 @@ export const CATALOG = {
     store: FANATEC + 'wheel-bases/csl_dd_qr2l_90_eu/csl-dd-qr2l-5-nm-eu',
     price: 329.95,
   },
-  // The RS Wheel Hub with the RS Round Wheel, as sold in the RS50 System
   rsw: { id: 35, brand: 'Logitech', name: 'Logitech G RS Round Wheel', store: 'https://www.logitechg.com/en-eu/shop/p/rs50-system', price: 649.99 },
-  // Sold only with the ClubSport DD+, as the ClubSport Racing Wheel F1
   csf1: {
     id: 36,
     brand: 'Fanatec',
@@ -145,7 +130,6 @@ export const CATALOG = {
     store: FANATEC + 'steering-wheels/csl_sw_p1_v2r_qr2l/csl-steering-wheel-p1-v2-qr2-lite',
     price: 139.95,
   },
-  // Sold only with the ClubSport DD+, as the Gran Turismo DD Extreme
   gtdx: {
     id: 38,
     brand: 'Fanatec',
@@ -178,7 +162,6 @@ export const PART_IDS = Object.keys(CATALOG) as PartId[]
 for (const { brand, name } of Object.values(CATALOG)) if (!name.startsWith(brand)) throw new Error(`${name} does not start with its maker, ${brand}`)
 if (new Set(PART_IDS.map((key) => CATALOG[key].id)).size < PART_IDS.length) throw new Error('Two parts have the same id')
 
-/** The steps of the builder, in their order. A rig has one part of each at most, but the clutch goes next to its pedals. */
 export const STEPS = {
   Wheelbase: ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923', 'rs50', 'csdd', 'csldd'],
   Wheel: ['cs', 'es', 'rsw', 'csf1', 'p1v2', 'gtdx'],
@@ -194,17 +177,14 @@ export type Step = keyof typeof STEPS
 export const STEP_NAMES = Object.keys(STEPS) as Step[]
 export type CockpitId = (typeof STEPS.Cockpit)[number]
 
-/** Each part has its own model file. MOZA's mounting plate has one too, because it comes with any shifter or handbrake. */
 export type ModelId = PartId | 'plate'
 export const MODEL_IDS: ModelId[] = [...PART_IDS, 'plate']
 
-/** The price of these parts. Parts sold only together share a store page, and are paid for once. */
 export function total(parts: PartId[]) {
-  // These two wheels come with the ClubSport DD+
   const withBase = parts.includes('csf1') || parts.includes('gtdx')
   const sold = parts
     .filter((id) => id !== 'csdd' || !withBase)
-    .map((id) => CATALOG[id === 'lg' && parts.includes('g923') ? 'g923' : id]) // the G923 comes with the same pedals as the G29
+    .map((id) => CATALOG[id === 'lg' && parts.includes('g923') ? 'g923' : id])
   return [...new Map(sold.map((part) => [part.store, part.price])).values()].reduce((sum, price) => sum + price, 0)
 }
 

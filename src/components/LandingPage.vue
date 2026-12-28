@@ -7,7 +7,6 @@ import SiteHeader from './SiteHeader.vue'
 const PICTURES = import.meta.glob<string>('../assets/rigs/*.webp', { eager: true, query: '?url&no-inline', import: 'default' })
 const picture = (name: string) => PICTURES[`../assets/rigs/${name}.webp`]
 
-// The wheelbases with the most viewed videos on YouTube, on 28 December 2026, each on a cockpit that holds it
 const PRESETS: { name: string; picture: string; video: string; views: string; parts: PartId[] }[] = [
   { name: 'Logitech G RS50', picture: 'rs50', video: 'dZ8-GiOxoyo', views: '16M', parts: ['trophy', 'rs50', 'rsw', 'rsp'] },
   { name: 'Logitech G923', picture: 'g923', video: 'jig6uShQkgk', views: '14M', parts: ['challenge', 'g923', 'lg'] },
@@ -15,6 +14,8 @@ const PRESETS: { name: string; picture: string; video: string; views: string; pa
   { name: 'Fanatec CSL DD', picture: 'csl', video: 'H2f5WHbsOuI', views: '1.8M', parts: ['cslc', 'csldd', 'p1v2', 'cslp', 'cslseat'] },
   { name: 'Fanatec GT DD Extreme', picture: 'gtdd', video: 'Ef2X1jgXigE', views: '1.6M', parts: ['cgt', 'csdd', 'gtdx', 'csp3', 'gtseat'] },
   { name: 'Thrustmaster T300RS GT', picture: 't300', video: 'dp2MlINNL00', views: '1.5M', parts: ['ws', 't300', 't3pa'] },
+  { name: 'MOZA R5 Bundle', picture: 'r5', video: 'Sb0LGX6ljuk', views: '222K', parts: ['ws', 'r5', 'es', 'lite'] },
+  { name: 'Simucube 3 Sport', picture: 'sc3', video: 'DMsGUzJmmwE', views: '18K', parts: ['gt1', 'sc3sport', 'crp2', 'seat'] },
 ]
 </script>
 

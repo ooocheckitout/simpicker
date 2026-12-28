@@ -17,19 +17,18 @@ for (const id of MODEL_IDS) if (!modelUrl(id)) throw new Error(`src/assets/model
 type Mesh = T.Mesh<T.BufferGeometry, T.Material>
 export type Viewer = Awaited<ReturnType<typeof createViewer>>
 
-/** Draws these parts on the canvas, which fills its parent. onChange runs whenever parts are added, removed or loading. */
 export async function createViewer(
   canvas: HTMLCanvasElement,
   parts: readonly PartId[],
   onChange: (on: PartId[], loading: PartId[]) => void,
 ) {
-  const meshes: Mesh[] = [] // of the models loaded so far
+  const meshes: Mesh[] = []
   const stage = canvas.parentElement!,
     gl = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
   gl.toneMapping = T.NeutralToneMapping
   gl.shadowMap.enabled = true
   gl.shadowMap.type = T.PCFShadowMap
-  gl.shadowMap.autoUpdate = false // redrawn only when parts change
+  gl.shadowMap.autoUpdate = false
   gl.shadowMap.needsUpdate = true
   const scene = new T.Scene()
   scene.background = new T.Color('#e9ebed')
@@ -42,7 +41,6 @@ export async function createViewer(
   ctl.maxDistance = 16
   const render = () => gl.render(scene, cam)
   let frameAsked = 0
-  /** Renders once before the next paint, however often it is called until then. */
   const draw = () => {
     frameAsked ||= requestAnimationFrame(() => {
       frameAsked = 0
@@ -62,7 +60,6 @@ export async function createViewer(
     line = new T.LineBasicMaterial({ color: '#0b0c0d', transparent: true, opacity: 0.55 })
   const HOUSING = tone('#575a5e', 0.5, 0.3),
     PROFILE = tone('#4b4e52', 0.45, 0.4)
-  // By mesh name, first match wins: rubber and caps, bare steel, seat, the cockpit's plates. Then every other product is HOUSING and the cockpit's profiles are PROFILE
   const tones: [RegExp, T.Material][] = [
     [/^sc3\w+_accent/, tone('#f07800', 0.5, 0)],
     [/^(g923|trophy|challenge|rsw|rsp)_accent/, tone('#0a9fd8', 0.5, 0)],
@@ -84,11 +81,9 @@ export async function createViewer(
   ]
   const k = Math.PI / 180,
     named = (o: RegExp) => meshes.filter((m) => o.test(m.userData.n)),
-    at = (x: number, y: number, z = 0) => new T.Vector3(x, z, -y).divideScalar(1000) // rig mm, z up
-  // ---- Meshes that hang elsewhere than the rest of their model, by name. Every other model hangs in one place: HOME, or the scene
+    at = (x: number, y: number, z = 0) => new T.Vector3(x, z, -y).divideScalar(1000)
   const HOMES: [RegExp, T.Object3D][] = []
   const homeOf = (i: ModelId, m: Mesh) => HOME[i] ?? HOMES.find(([o]) => o.test(m.userData.n))?.[1] ?? scene
-  // ---- What moves between the frames. Every group is drawn at its place on the GT1 Evo, so there it does not move
   const inner = (p: T.Object3D) => {
     const g = new T.Group()
     p.add(g)
@@ -109,18 +104,16 @@ export async function createViewer(
     t3pa = inner(MOUNTS.pedals),
     lg = inner(MOUNTS.pedals),
     lite = inner(MOUNTS.pedals),
-    fan = inner(MOUNTS.pedals) // Fanatec's hole pattern, 275 x 248 mm, which Logitech uses too
+    fan = inner(MOUNTS.pedals)
   const gtseat = inner(MOUNTS.seat)
   const edge = (x: number, z: number, a: number, y = 290) =>
       new T.Matrix4().makeRotationZ(-a * k).setPosition(at(x, y, z)),
     K = 0.9152,
     DROP = 149 * (1 - K)
-  // What each frame holds, and where. src/fit.ts says what it does not hold.
-  // Each place is the front edge of the plate, rig mm, and its tilt in degrees. For the seat it is the middle between its rear bolts, under its slide
   interface Frame {
     at: Partial<Record<keyof typeof MOUNTS, T.Matrix4>>
-    gtseat?: T.Matrix4 // its own place, where its holes do not land with the SLIDE R1's
-    along?: [T.Object3D, mm: number, tilt: number, left?: number][] // parts that sit further back on this frame's plate
+    gtseat?: T.Matrix4
+    along?: [T.Object3D, mm: number, tilt: number, left?: number][]
   }
   const FRAMES: Record<CockpitId, Frame> = {
     gt1: {
@@ -141,12 +134,12 @@ export async function createViewer(
         hgp: edge(391.6, 594, 0, -100.8),
       },
       along: [
-        [r5, 12.9, 9.1], // one bolt row of the R5 goes in the R9's holes, the other has none
+        [r5, 12.9, 9.1],
         [t300, -13.6, 9.1],
-        [g29, -12, 9.1], // the stand's plate is deeper than Sim-Lab's deck: the step under each body must clear its edge
+        [g29, -12, 9.1],
         [t3pa, -48.6, -4.2],
-        [lg, -5.2, -4.2], // rows 151 and 80 mm behind the front edge of the stand's pedal plate
-        [fan, -76.6, -4.2], // rows 151 and 399 mm behind it
+        [lg, -5.2, -4.2],
+        [fan, -76.6, -4.2],
       ],
     },
     trophy: {
@@ -181,15 +174,13 @@ export async function createViewer(
       ],
     },
   }
-  // The two Fanatec cockpits hold the seat between a left and a right half, which move to its sides
   const HALVES = [1, -1].map((side) => {
     const g = inner(scene)
     HOMES.push([new RegExp(`^(cgt|cslc)_seat_.*_${side > 0 ? 'L' : 'R'}$`), g])
     return [side, g] as const
   })
   const along = (g: T.Object3D, mm: number, a: number, left = 0) =>
-    g.position.set(mm * Math.cos(a * k), -mm * Math.sin(a * k), -left).divideScalar(1000) // along a tilted plate, and to the driver's left
-  // Where a wheel mates with these bases: mm further from the driver along the shaft than on the R5, and up from it
+    g.position.set(mm * Math.cos(a * k), -mm * Math.sin(a * k), -left).divideScalar(1000)
   const SHAFTS: Partial<Record<PartId, [along: number, up: number]>> = {
     r9: [-26.7, 0],
     rs50: [40.3, 19],
@@ -215,7 +206,6 @@ export async function createViewer(
     } else rims.position.copy(r5.position)
     const slim = on.has('seat') || on.has('gtseat')
     for (const [side, g] of HALVES) {
-      // cgt: against the sides of Fanatec's shell, which is 16 mm wider at its front holes. cslc: plates under the seat's bolts, 400 or 330 mm apart
       const hole = at(197, 290 + side * 226),
         flush = rig === 'cgt' && on.has('gtseat')
       g.rotation.y = flush ? side * 1.58 * k : 0
@@ -229,7 +219,6 @@ export async function createViewer(
       : new T.Matrix4()
     ).decompose(gtseat.position, gtseat.quaternion, gtseat.scale)
   }
-  // What each model hangs on. The others are fixed to the scene
   const HOME: Partial<Record<ModelId, T.Object3D>> = {
     r9: MOUNTS.wheel,
     sc3pro: MOUNTS.wheel,
@@ -259,13 +248,11 @@ export async function createViewer(
     sgp: MOUNTS.sgp,
     hgp: MOUNTS.hgp,
     seat: MOUNTS.seat,
-    gtseat, // side mounted, 290 mm between its bolts, like the SLIDE seat
+    gtseat,
     cslseat: MOUNTS.seat,
   }
-  // ---- Parts to add and remove
-  const OWN = Object.fromEntries(MODEL_IDS.map((i) => [i, []])) as unknown as Record<ModelId, Mesh[]> // the meshes of each loaded model
+  const OWN = Object.fromEntries(MODEL_IDS.map((i) => [i, []])) as unknown as Record<ModelId, Mesh[]>
   const on = new Set<PartId>()
-  /** The cockpit. Without one the parts float where the GT1 Evo would hold them. */
   const frame = () => STEPS.Cockpit.find((i) => on.has(i)) ?? 'gt1',
     gt1 = () => frame() === 'gt1'
   function set(parts: readonly PartId[]) {
@@ -273,10 +260,8 @@ export async function createViewer(
     for (const i of parts) on.add(i)
     apply()
   }
-  // ---- Loading
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),
     loading = new Set<PartId>()
-  /** Loads a model and gets its meshes ready. The lines are slow to find, so each model does this when it arrives, while the others still download. */
   async function prepare(i: ModelId) {
     const { scene: model } = await loader.loadAsync(modelUrl(i))
     model.updateMatrixWorld(true)
@@ -290,7 +275,6 @@ export async function createViewer(
     }
     return own
   }
-  /** Loads the models of these parts, and what they need on the rig. */
   async function need(parts: Iterable<PartId>) {
     const ids = new Set<ModelId>(parts)
     if (ids.has('hbp') || ids.has('sgp') || ids.has('hgp')) ids.add('plate')
@@ -299,7 +283,7 @@ export async function createViewer(
     if (!missing.length) return
     missing.forEach((i, at) => {
       for (const m of models[at]!) {
-        m.matrixWorld.decompose(m.position, m.quaternion, m.scale) // its groups are left behind
+        m.matrixWorld.decompose(m.position, m.quaternion, m.scale)
         homeOf(i, m).add(m)
       }
       OWN[i].push(...models[at]!)
@@ -307,17 +291,15 @@ export async function createViewer(
     })
     apply()
   }
-  // Clicks wait for each other, because what a click does depends on the one before
   let queue: Promise<unknown> = Promise.resolve()
   function inTurn(job: () => Promise<void>): Promise<void> {
     const done = queue.then(job)
     queue = done.catch(() => {})
     return done
   }
-  /** Loads the models of these parts, while the cards of the shown ones say so. */
   async function fetchAll(parts: PartId[], show = parts) {
     for (const i of show) if (!OWN[i].length) loading.add(i)
-    const slow = setTimeout(report, 100) // a loaded model needs no sign
+    const slow = setTimeout(report, 100)
     try {
       await need(parts)
     } finally {
@@ -326,7 +308,6 @@ export async function createViewer(
       report()
     }
   }
-  /** Adds the part or removes it. Fails when its model cannot be loaded, and then nothing changes. */
   function toggle(i: PartId): Promise<void> {
     return inTurn(async () => {
       if (!on.has(i)) {
@@ -339,7 +320,6 @@ export async function createViewer(
       report()
     })
   }
-  /** Swaps the whole rig for these parts, without those that do not go together. Fails like toggle(). */
   function open(parts: readonly PartId[]): Promise<void> {
     return inTurn(async () => {
       const next = sound(parts)
@@ -352,15 +332,14 @@ export async function createViewer(
   function apply() {
     carry(frame())
     for (const i of PART_IDS) for (const m of OWN[i]) m.visible = on.has(i)
-    for (const m of OWN.plate) m.visible = gt1() && (on.has('hbp') || on.has('sgp') || on.has('hgp')) // MOZA's plate carries them, the stand has its own
+    for (const m of OWN.plate) m.visible = gt1() && (on.has('hbp') || on.has('sgp') || on.has('hgp'))
     for (const i of ['hbp', 'hgp'] as const)
       for (const m of OWN[i])
         if (m.userData.n.startsWith('bolts_'))
-          m.visible = on.has(i) && /_stand/.test(m.userData.n) !== gt1() // four bolts in other threads on the stand than on MOZA's plate
-    for (const m of named(/^bolts_r5_front/)) m.visible = on.has('r5') && !on.has('ws') // the stand takes two bolts, not four
-    for (const m of named(/^seat_(slide|side)|^bolts_seat/)) m.visible &&= frame() !== 'cgt' // its own brackets hold the shell by the side holes
+          m.visible = on.has(i) && /_stand/.test(m.userData.n) !== gt1()
+    for (const m of named(/^bolts_r5_front/)) m.visible = on.has('r5') && !on.has('ws')
+    for (const m of named(/^seat_(slide|side)|^bolts_seat/)) m.visible &&= frame() !== 'cgt'
     for (const m of named(/^gtseat_(slide|side)|^bolts_gtseat/)) m.visible &&= frame() !== 'cgt'
-    // Bolts that meet no holes in the makers' plates are not drawn: which holes these sets take there is not known
     for (const m of named(/^bolts_(base|lite)/)) m.visible &&= gt1()
     for (const m of named(/^bolts_(t3pa|lg|rsp|csp3|cslp)/)) m.visible &&= frame() !== 'challenge'
     scene.updateMatrixWorld()
@@ -371,7 +350,6 @@ export async function createViewer(
   set(first)
   const box = new T.Box3(),
     c = new T.Vector3()
-  // One fixed key light from above, with a soft shadow on the parts and the floor
   const sun = new T.DirectionalLight('#fff', 2.6)
   sun.castShadow = true
   sun.shadow.mapSize.set(2048, 2048)
@@ -384,9 +362,8 @@ export async function createViewer(
   floor.rotation.x = -Math.PI / 2
   floor.receiveShadow = true
   const fill = new T.DirectionalLight('#fff', 0.9)
-  fill.target = sun.target // lifts the seat front, which faces away from the key light
+  fill.target = sun.target
   scene.add(sun, sun.target, fill, floor)
-  // Fit: smallest distance along the start direction that keeps every vertex in view, centred on what is seen
   const d = new T.Vector3(-0.75, 0.55, 1).normalize(),
     x = new T.Vector3(0, 1, 0).cross(d).normalize(),
     y = d.clone().cross(x),
@@ -403,7 +380,7 @@ export async function createViewer(
   let pts: Point[] = []
   function aimAt() {
     const seen = meshes.filter((m) => m.visible)
-    if (!seen.length) return // nothing picked: stay
+    if (!seen.length) return
     box.makeEmpty()
     for (const m of seen) box.expandByObject(m)
     box.getCenter(c)
@@ -439,21 +416,21 @@ export async function createViewer(
     size()
     gl.shadowMap.needsUpdate = true
     draw()
-  } // same angle and zoom on the parts as they are now
+  }
   let fit = 0
   function size() {
     const w = stage.clientWidth,
       h = stage.clientHeight,
       v = Math.tan((cam.fov * Math.PI) / 360),
       zoom = fit ? cam.position.distanceTo(c) / fit : 1
-    if (!w || !h) return // hidden pane
+    if (!w || !h) return
     if (!fit) {
       cam.position.copy(c).add(d)
       ctl.target.copy(c)
     }
     fit = 0
     for (const [a, b, z] of pts) fit = Math.max(fit, a / v / (w / h) + z, b / v + z)
-    fit = fit * 1.08 || 3 // nothing picked yet
+    fit = fit * 1.08 || 3
     cam.position
       .sub(c)
       .setLength(fit * zoom)
@@ -469,10 +446,34 @@ export async function createViewer(
   report()
   const resize = new ResizeObserver(() => {
     size()
-    render() // at once: a new size clears the canvas, and this runs after the frame's own callbacks
+    render()
   })
   resize.observe(stage)
-  /** The rig as it stands now, for AR on an iPhone: true size, the middle of its footprint on the floor at the origin. */
+  ctl.autoRotateSpeed = 0.5
+  let idle = 0,
+    turning = 0
+  function turn(last: number) {
+    turning = requestAnimationFrame((now) => {
+      if (on.size) ctl.update(Math.min(now - last, 100) / 1000)
+      turn(now)
+    })
+  }
+  function hold() {
+    clearTimeout(idle)
+    cancelAnimationFrame(turning)
+    ctl.autoRotate = false
+  }
+  function rest() {
+    hold()
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    idle = window.setTimeout(() => {
+      ctl.autoRotate = true
+      turn(performance.now())
+    }, 5000)
+  }
+  ctl.addEventListener('start', hold)
+  ctl.addEventListener('end', rest)
+  rest()
   async function usdz(): Promise<Blob> {
     const { USDZExporter } = await import('three/addons/exporters/USDZExporter.js')
     scene.updateMatrixWorld()
@@ -483,7 +484,7 @@ export async function createViewer(
       toFloor = new T.Matrix4().makeTranslation(-mid.x, -all.min.y, -mid.z),
       rig = new T.Group()
     for (const m of seen) {
-      const copy = new T.Mesh(m.geometry, m.material) // without the edge lines
+      const copy = new T.Mesh(m.geometry, m.material)
       copy.matrixAutoUpdate = false
       copy.matrix.multiplyMatrices(toFloor, m.matrixWorld)
       rig.add(copy)
@@ -491,6 +492,7 @@ export async function createViewer(
     return new Blob([await new USDZExporter().parseAsync(rig)], { type: 'model/vnd.usdz+zip' })
   }
   function dispose() {
+    hold()
     resize.disconnect()
     cancelAnimationFrame(frameAsked)
     ctl.dispose()
@@ -501,7 +503,6 @@ export async function createViewer(
     open,
     usdz,
     dispose,
-    /** For src/dev/pictures.ts and checks from the console. */
     inside: { gl, scene, floor, cam, draw: render, meshes, OWN, need, flat, d, x, y },
   }
 }

@@ -10,8 +10,8 @@ npm run build
 
 - `src/catalog.ts`: the parts, their store links and prices, the total, and the steps of the builder
 - `src/viewer.ts`: the 3D scene
-- `src/fit.ts`: what goes with what. `node src/dev/fit.check.ts` checks it
-- `src/link.ts`: the parts as a link. `node src/dev/link.check.ts` checks it
+- `src/fit.ts`: what goes with what
+- `src/link.ts`: the parts as a link
 - `src/components/LandingPage.vue`: the start page with the popular rigs
 - `src/components/RigBuilder.vue`: the builder, step by step
 - `src/assets/rigs`: the pictures of whole rigs on the start page
@@ -28,7 +28,7 @@ In the builder the address always holds the parts on screen, as a code such as `
 
 A code has 6 letters while all ids are below 48. With higher ones some rigs get 7. Old codes stay the same.
 
-Never change an `id`, and never give the `id` of a removed part to a new one. Then old links keep working, also when parts are added, moved, renamed or removed. `node src/dev/link.check.ts` checks it.
+Never change an `id`, and never give the `id` of a removed part to a new one. Then old links keep working, also when parts are added, moved, renamed or removed.
 
 A rig has at most one part of each of the nine steps, and the clutch: 10 parts. Another step needs a second kind of link, with a mark in front, next to this one.
 
