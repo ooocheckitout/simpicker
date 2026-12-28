@@ -292,7 +292,8 @@ export async function createViewer(
     t300 = inner(MOUNTS.wheel),
     g29 = inner(MOUNTS.wheel),
     t3pa = inner(MOUNTS.pedals),
-    lg = inner(MOUNTS.pedals)
+    lg = inner(MOUNTS.pedals),
+    fan = inner(MOUNTS.pedals) // Fanatec's hole pattern, 275 x 248 mm, which Logitech uses too
   const edge = (x: number, z: number, a: number, y = 290) =>
       new T.Matrix4().makeRotationZ(-a * k).setPosition(at(x, y, z)),
     K = 0.9152,
@@ -392,6 +393,9 @@ export async function createViewer(
     lite: MOUNTS.pedals,
     t3pa,
     lg,
+    rsp: fan,
+    csp3: fan,
+    cslp: fan,
     hbp: MOUNTS.hbp,
     sgp: MOUNTS.sgp,
     hgp: MOUNTS.hgp,

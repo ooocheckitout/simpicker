@@ -8,6 +8,7 @@ const T300_SET = { store: 'https://shop.thrustmaster.com/en_eu/t300-rs-gt-editio
 const G29_SET = { store: 'https://www.logitechg.com/en-eu/shop/p/driving-force-racing-wheel', price: 349.99 }
 const R5_SET = { store: 'https://eu.mozaracing.com/products/r5-racing-bundle', price: 479 }
 const MOZA = 'https://eu.mozaracing.com/products/'
+const FANATEC = 'https://www.fanatec.com/eu/en/p/pedals/'
 const TREQ = 'https://www.treq-sim.com/shop/accessories-5/'
 
 // id = the part's number in shared links. Never change one, and never give the id of a removed part to a new one.
