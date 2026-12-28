@@ -8,6 +8,7 @@ const T300_SET = { store: 'https://shop.thrustmaster.com/en_eu/t300-rs-gt-editio
 const G29_SET = { store: 'https://www.logitechg.com/en-eu/shop/p/driving-force-racing-wheel', price: 349.99 }
 const R5_SET = { store: 'https://eu.mozaracing.com/products/r5-racing-bundle', price: 479 }
 const MOZA = 'https://eu.mozaracing.com/products/'
+const FANATEC = 'https://www.fanatec.com/eu/en/p/pedals/'
 const TREQ = 'https://www.treq-sim.com/shop/accessories-5/'
 
 // id = the part's number in shared links. Never change one, and never give the id of a removed part to a new one.
@@ -69,6 +70,9 @@ export const CATALOG = {
     store: 'https://www.logitechg.com/en-eu/shop/p/g923-trueforce-sim-racing-wheel',
     price: 379.99,
   },
+  rsp: { id: 39, name: 'RS Pedals', store: 'https://www.logitechg.com/en-eu/shop/p/rs-pedals', price: 149.99 },
+  csp3: { id: 40, name: 'ClubSport Pedals V3', store: FANATEC + 'csp_v3/clubsport-pedals-v3', price: 329.95 },
+  cslp: { id: 41, name: 'CSL Pedals', store: FANATEC + 'csl_p/csl-pedals', price: 99.95 },
 } satisfies Record<string, Part>
 
 type Part = { id: number; name: string; store: string; price: number }
@@ -80,7 +84,7 @@ export const SHELVES: [title: string, parts: PartId[]][] = [
   ['Rig', ['gt1', 'ws']],
   ['Wheelbase', ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923']],
   ['Steering wheel', ['es', 'cs']],
-  ['Pedals', ['crp2', 'lite', 'clutch', 't3pa', 'lg']],
+  ['Pedals', ['crp2', 'lite', 'clutch', 't3pa', 'lg', 'rsp', 'csp3', 'cslp']],
   ['Shifter', ['sgp', 'hgp']],
   ['Handbrake', ['hbp']],
   ['Seat', ['seat']],

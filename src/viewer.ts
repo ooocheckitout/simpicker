@@ -77,6 +77,8 @@ export async function createViewer(
   const tones: [RegExp, T.Material][] = [
     [/^sc3\w+_accent/, tone('#f07800', 0.5, 0)],
     [/^g923_accent/, tone('#0a9fd8', 0.5, 0)],
+    [/^rsp_accent/, tone('#0a9fd8', 0.5, 0)],
+    [/^csp3_accent/, tone('#b8202c', 0.4, 0.3)],
     [/accent/, tone('#ffc800', 0.5, 0)],
     [
       /_cap|_covers|treqp_mat|grip|_pad|_heel|rubber|feet|slots|seams|belt|end_caps|corner_brackets/,
@@ -291,7 +293,8 @@ export async function createViewer(
     t300 = inner(MOUNTS.wheel),
     g29 = inner(MOUNTS.wheel),
     t3pa = inner(MOUNTS.pedals),
-    lg = inner(MOUNTS.pedals)
+    lg = inner(MOUNTS.pedals),
+    fan = inner(MOUNTS.pedals) // Fanatec's hole pattern, 275 x 248 mm, which Logitech uses too
   const edge = (x: number, z: number, a: number, y = 290) =>
       new T.Matrix4().makeRotationZ(-a * k).setPosition(at(x, y, z)),
     K = 0.9152,
@@ -321,6 +324,7 @@ export async function createViewer(
     along(g29, ws ? -12 : 0, 9.1) // the stand's plate is deeper than Sim-Lab's deck: the step under each body must clear its edge
     along(t3pa, ws ? -57 : 0, -4.2)
     along(lg, ws ? -15 : 0, -4.2, ws ? 3 : 0) // slots 160 and 90 mm behind the front edge of the stand's pedal plate
+    along(fan, ws ? -22.5 : 0, -4.2) // heel bolts in the stand's slots 345 mm behind the front edge
     along(rims, on.has('r9') ? -26.7 : ws ? 12.9 : 0, 9.1)
   }
   // ---- Trays
@@ -345,6 +349,9 @@ export async function createViewer(
     lite: MOUNTS.pedals,
     t3pa,
     lg,
+    rsp: fan,
+    csp3: fan,
+    cslp: fan,
     hbp: MOUNTS.hbp,
     sgp: MOUNTS.sgp,
     hgp: MOUNTS.hgp,
@@ -359,7 +366,7 @@ export async function createViewer(
     ['gt1', 'ws'],
     ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923'],
     ['es', 'cs'],
-    ['crp2', 'lite', 't3pa', 'lg'],
+    ['crp2', 'lite', 't3pa', 'lg', 'rsp', 'csp3', 'cslp'],
     ['sgp', 'hgp'],
     ['sim', 'treq', 'adv'],
   ] // one of each at most, and always a frame
@@ -392,7 +399,7 @@ export async function createViewer(
     loading = new Set<PartId>()
   function rest() {
     carry(false)
-    for (const g of [r5, rims, t300, g29, t3pa, lg]) g.position.set(0, 0, 0)
+    for (const g of [r5, rims, t300, g29, t3pa, lg, fan]) g.position.set(0, 0, 0)
     for (const p of Object.values(PARTS)) {
       put(p, p.v0)
       if (p.axis === 'x') p.position.y = 0
@@ -526,6 +533,8 @@ export async function createViewer(
         if (m.userData.n.startsWith('bolts_'))
           m.visible = shown(i) && /_stand/.test(m.userData.n) !== cockpit() // four M6 in other threads on the stand than on MOZA's plate
     for (const m of named(/^bolts_r5_front/)) m.visible = shown('r5') && cockpit() // the stand takes two bolts, not four
+    for (const i of ['rsp', 'csp3', 'cslp'] as const)
+      for (const m of OWN[i]) if (/^bolts_\w+_rear/.test(m.userData.n)) m.visible = shown(i) && cockpit() // the stand has no second row of slots 248 mm away
     scene.updateMatrixWorld()
   }
   const report = () =>
