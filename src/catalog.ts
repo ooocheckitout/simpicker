@@ -69,6 +69,28 @@ export const CATALOG = {
     store: 'https://www.logitechg.com/en-eu/shop/p/g923-trueforce-sim-racing-wheel',
     price: 379.99,
   },
+  // The RS Wheel Hub with the RS Round Wheel, as sold in the RS50 System
+  rsw: { id: 35, name: 'RS Round Wheel', store: 'https://www.logitechg.com/en-eu/shop/p/rs50-system', price: 649.99 },
+  // Sold only with the ClubSport DD+, as the ClubSport Racing Wheel F1
+  csf1: {
+    id: 36,
+    name: 'ClubSport F1 wheel',
+    store: 'https://www.fanatec.com/eu/en/p/racing-wheels/cs_rw_f1_eu/clubsport-racing-wheel-f1-eu',
+    price: 1149.95,
+  },
+  p1v2: {
+    id: 37,
+    name: 'CSL P1 V2 wheel',
+    store: 'https://www.fanatec.com/eu/en/p/steering-wheels/csl_sw_p1_v2r_qr2l/csl-steering-wheel-p1-v2-qr2-lite',
+    price: 139.95,
+  },
+  // Sold only with the ClubSport DD+, as the Gran Turismo DD Extreme
+  gtdx: {
+    id: 38,
+    name: 'GT Extreme wheel',
+    store: 'https://www.fanatec.com/eu/en/p/sim-racing-bundles/gt_dd_ext_eu/gran-turismo-dd-extreme-eu',
+    price: 1099.95,
+  },
 } satisfies Record<string, Part>
 
 type Part = { id: number; name: string; store: string; price: number }
@@ -79,7 +101,7 @@ if (new Set(PART_IDS.map((key) => CATALOG[key].id)).size < PART_IDS.length) thro
 export const SHELVES: [title: string, parts: PartId[]][] = [
   ['Rig', ['gt1', 'ws']],
   ['Wheelbase', ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923']],
-  ['Steering wheel', ['es', 'cs']],
+  ['Steering wheel', ['es', 'cs', 'rsw', 'csf1', 'p1v2', 'gtdx']],
   ['Pedals', ['crp2', 'lite', 'clutch', 't3pa', 'lg']],
   ['Shifter', ['sgp', 'hgp']],
   ['Handbrake', ['hbp']],

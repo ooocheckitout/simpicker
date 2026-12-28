@@ -77,6 +77,9 @@ export async function createViewer(
   const tones: [RegExp, T.Material][] = [
     [/^sc3\w+_accent/, tone('#f07800', 0.5, 0)],
     [/^g923_accent/, tone('#0a9fd8', 0.5, 0)],
+    [/^rsw_accent/, tone('#0a9fd8', 0.5, 0)],
+    [/^p1v2_accent|^gtdx_marker_accent/, tone('#1f5fd6', 0.5, 0)],
+    [/^csf1_carbon/, tone('#343941', 0.35, 0.3)],
     [/accent/, tone('#ffc800', 0.5, 0)],
     [
       /_cap|_covers|treqp_mat|grip|_pad|_heel|rubber|feet|slots|seams|belt|end_caps|corner_brackets/,
@@ -340,6 +343,10 @@ export async function createViewer(
     g923: g29,
     es: rims,
     cs: rims,
+    rsw: rims,
+    csf1: rims,
+    p1v2: rims,
+    gtdx: rims,
     crp2: MOUNTS.pedals,
     clutch: MOUNTS.pedals,
     lite: MOUNTS.pedals,
@@ -358,7 +365,7 @@ export async function createViewer(
   const EITHER: PartId[][] = [
     ['gt1', 'ws'],
     ['r9', 'r5', 'sc3pro', 'sc3sport', 't300', 'g29', 'g923'],
-    ['es', 'cs'],
+    ['es', 'cs', 'rsw', 'csf1', 'p1v2', 'gtdx'],
     ['crp2', 'lite', 't3pa', 'lg'],
     ['sgp', 'hgp'],
     ['sim', 'treq', 'adv'],
@@ -371,6 +378,7 @@ export async function createViewer(
       clutch: () => on.has('crp2'),
       es: base, // MOZA's quick release fits MOZA's bases
       cs: base,
+      ...{ rsw: base, csf1: base, p1v2: base, gtdx: base }, // TEMPORARY, for tests: their real bases are rs50 for rsw, csdd or csldd for the others
       seat: cockpit,
       sim: cockpit,
       treq: cockpit,
@@ -381,7 +389,7 @@ export async function createViewer(
   const GT1_ONLY = new Set<PartId>(['seat', 'sim', 'treq', 'adv', 'pad']),
     fits = (i: PartId) => cockpit() || !GT1_ONLY.has(i)
   const FRAMES = new Set<PartId>(['gt1', 'ws']),
-    RIMS = new Set<PartId>(['es', 'cs'])
+    RIMS = new Set<PartId>(['es', 'cs', 'rsw', 'csf1', 'p1v2', 'gtdx'])
   function add(i: PartId) {
     for (const g of EITHER) if (g.includes(i)) for (const x of g) on.delete(x)
     on.add(i)
