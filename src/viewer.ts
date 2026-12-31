@@ -182,7 +182,7 @@ export async function createViewer(
   const along = (g: T.Object3D, mm: number, a: number, left = 0) =>
     g.position.set(mm * Math.cos(a * k), -mm * Math.sin(a * k), -left).divideScalar(1000)
   const SHAFTS: Partial<Record<PartId, [along: number, up: number]>> = {
-    r9: [-26.7, 0],
+    r9: [6.6, 0],
     rs50: [40.3, 19],
     csdd: [40.1, 22.8],
     csldd: [26.4, 23],
